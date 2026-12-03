@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espiral de Fibonacci & Filotaxia | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .nav-topo {
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 16px;
+    }
+    .nav-topo a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .painel {
+      background: #1e293b;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    h3 { margin: 0 0 8px 0; color: #38bdf8; }
+    input[type="range"] { width: 100%; margin: 12px 0; }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    canvas {
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
+
+  <div class="painel">
+    <h3>Filotaxia & Ângulo Áureo</h3>
+    <div>Ângulo: <strong id="valorAngulo">137.508</strong>°</div>
+    <input type="range" id="slider" min="130" max="145" step="0.002" value="137.508">
+    <button onclick="resetar()">Restaurar 137.508° (Fibonacci)</button>
+  </div>
+
+  <canvas id="tela" width="360" height="360"></canvas>
+
+  <script>
+    const canvas = document.getElementById('tela');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('slider');
+    const valorAngulo = document.getElementById('valorAngulo');
+
+    function desenhar(anguloGraus) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const centroX = canvas.width / 2;
+      const centroY = canvas.height / 2;
+      const totalPontos = 550;
+      const escala = 7.2;
+
+      for (let n = 0; n < totalPontos; n++) {
+        const anguloRad = n * (anguloGraus * Math.PI / 180);
+        const raio = escala * Math.sqrt(n);
+        const x = centroX + raio * Math.cos(anguloRad);
+        const y = centroY + raio * Math.sin(anguloRad);
+
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${(n * 0.4 + 140) % 360}, 80%, 60%)`;
+        ctx.fill();
+      }
+    }
+
+    slider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      valorAngulo.innerText = val.toFixed(3);
+      desenhar(val);
+    });
+
+    function resetar() {
+      slider.value = 137.508;
+      valorAngulo.innerText = "137.508";
+      desenhar(137.508);
+    }
+
+    desenhar(137.508);
+  </script>
+</body>
+</html>
