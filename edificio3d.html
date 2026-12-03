@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Modelador 3D 360° | JJBRAIN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090d16;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .topo {
+      background: #111827;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1f2937;
+      z-index: 10;
+    }
+    .topo a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .topo span { font-size: 12px; color: #94a3b8; }
+
+    #viewport {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      touch-action: none;
+    }
+
+    .controles {
+      background: #111827;
+      border-top: 1px solid #1f2937;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      z-index: 10;
+    }
+    .ctrl-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    input[type="range"], select {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+    <span>Arraste para girar 360°</span>
+  </div>
+
+  <div id="viewport"></div>
+
+  <div class="controles">
+    <div class="ctrl-item">
+      <label>Andares: <strong id="vAndares">3</strong></label>
+      <input type="range" id="andares" min="1" max="8" step="1" value="3">
+    </div>
+    <div class="ctrl-item">
+      <label>Largura / Vão: <strong id="vLargura">6m</strong></label>
+      <input type="range" id="largura" min="4" max="12" step="1" value="6">
+    </div>
+    <div class="ctrl-item">
+      <label>Abertura Janelas: <strong id="vJanela">60%</strong></label>
+      <input type="range" id="janela" min="20" max="85" step="5" value="60">
+    </div>
+    <div class="ctrl-item">
+      <label>Textura / Material:</label>
+      <select id="material">
+        <option value="concreto">Concreto Aparente</option>
+        <option value="branco">Alvenaria Branca</option>
+        <option value="terracota">Tijolo Terracota</option>
+        <option value="vidro">Torre de Vidro</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Importação do motor 3D Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090d16);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(14, 12, 16);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Controles 360° por toque e mouse
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 3, 0);
+
+    // Iluminação arquitetônica
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(15, 25, 15);
+    scene.add(dirLight);
+
+    // Grade de solo (escala 1m)
+    const grid = new THREE.GridHelper(30, 30, 0x38bdf8, 0x1e293b);
+    scene.add(grid);
+
+    // Grupo do edifício
+    const edificioGroup = new THREE.Group();
+    scene.add(edificioGroup);
+
+    // Gerador procedural de textura para dar relevo realista
+    function criarTextura(tipo) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      if (tipo === 'concreto') {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = '#475569';
+        ctx.strokeRect(2, 2, 124, 60);
+        ctx.strokeRect(2, 66, 124, 60);
+      } else if (tipo === 'branco') {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(0, 0, 128, 128);
+      } else if (tipo === 'terracota') {
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.fillStyle = '#7c2d12';
+        for (let y = 0; y < 128; y += 16) {
+          ctx.fillRect(0, y, 128, 2);
+        }
+      } else {
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, 0, 128, 128);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function construirEdificio() {
+      while (edificioGroup.children.length > 0) {
+        edificioGroup.remove(edificioGroup.children[0]);
+      }
+
+      const andares = parseInt(document.getElementById('andares').value);
+      const largura = parseFloat(document.getElementById('largura').value);
+      const percJanela = parseFloat(document.getElementById('janela').value) / 100;
+      const tipoMat = document.getElementById('material').value;
+
+      document.getElementById('vAndares').innerText = andares;
+      document.getElementById('vLargura').innerText = largura + 'm';
+      document.getElementById('vJanela').innerText = Math.round(percJanela * 100) + '%';
+
+      const profundidade = largura * 1.4;
+      const peDireito = 2.4;
+
+      const matParede = new THREE.MeshStandardMaterial({
+        map: criarTextura(tipoMat),
+        roughness: tipoMat === 'vidro' ? 0.1 : 0.75,
+        metalness: tipoMat === 'vidro' ? 0.6 : 0.1
+      });
+
+      const matVidro = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.35,
+        roughness: 0.1,
+        metalness: 0.8
+      });
+
+      const matLaje = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+
+      for (let i = 0; i < andares; i++) {
+        const yBase = i * peDireito;
+
+        // Laje do pavimento
+        const laje = new THREE.Mesh(new THREE.BoxGeometry(largura + 0.4, 0.25, profundidade + 0.4), matLaje);
+        laje.position.y = yBase + 0.125;
+        edificioGroup.add(laje);
+
+        // Volume estrutural interno
+        const miolo = new THREE.Mesh(new THREE.BoxGeometry(largura * 0.92, peDireito - 0.25, profundidade * 0.92), matParede);
+        miolo.position.y = yBase + peDireito / 2;
+        edificioGroup.add(miolo);
+
+        // Vãos / Janelas panorâmicas nas 4 faces
+        const larguraJanelaFrente = largura * percJanela;
+        const larguraJanelaLateral = profundidade * percJanela;
+        const alturaJanela = peDireito * 0.65;
+
+        const janelaFrente = new THREE.Mesh(new THREE.BoxGeometry(larguraJanelaFrente, alturaJanela, profundidade + 0.08), matVidro);
+        janelaFrente.position.y = yBase + peDireito / 2 + 0.05;
+        edificioGroup.add(janelaFrente);
+
+        const janelaLado = new THREE.Mesh(new THREE.BoxGeometry(largura + 0.08, alturaJanela, larguraJanelaLateral), matVidro);
+        janelaLado.position.y = yBase + peDireito / 2 + 0.05;
+        edificioGroup.add(janelaLado);
+      }
+
+      // Laje de cobertura
+      const topo = new THREE.Mesh(new THREE.BoxGeometry(largura + 0.6, 0.3, profundidade + 0.6), matLaje);
+      topo.position.y = andares * peDireito + 0.15;
+      edificioGroup.add(topo);
+    }
+
+    ['andares', 'largura', 'janela', 'material'].forEach(id => {
+      document.getElementById(id).addEventListener('input', construirEdificio);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    construirEdificio();
+    animate();
+  </script>
+</body>
+</html>
+      <!-- Card 5 -->
+      <a href="edificio3d.html" class="card">
+        <div>
+          <div class="card-tag">Modelagem 3D & CAD</div>
+          <h2>Simulador 3D de Edifícios (360°)</h2>
+          <p>Visualização espacial interativa em 360° com ajuste de pavimentos, texturas e aberturas de fachada.</p>
+        </div>
+        <div class="card-link">Abrir experimento →</div>
+      </a>
+
