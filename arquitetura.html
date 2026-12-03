@@ -1,19 +1,165 @@
-      <!-- Card 3 -->
-      <a href="gravidade.html" class="card">
-        <div>
-          <div class="card-tag">Física & Vetores</div>
-          <h2>Simulador de Gravidade e Força Centrífuga</h2>
-          <p>Modelagem vetorial de órbita, atração gravitacional e velocidade tangencial em tempo real.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vãos & Proporções Espaciais | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #1e293b;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    h3 { margin: 0 0 12px 0; color: #38bdf8; }
+    .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    .dados {
+      margin-top: 14px;
+      padding: 10px;
+      background: #0f172a;
+      border-left: 3px solid #818cf8;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    canvas {
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
 
-      <!-- Card 4 -->
-      <a href="arquitetura.html" class="card">
-        <div>
-          <div class="card-tag">Arquitetura & Espaço</div>
-          <h2>Calculadora de Vãos e Proporções</h2>
-          <p>Projeção espacial em escala, cálculo de diagonal por Pitágoras e proporção áurea de ambientes.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+  <div class="painel">
+    <h3>Projeção de Vão Livre & Escala</h3>
+    <div class="grid-inputs">
+      <div>
+        <label>Largura Total (m):</label>
+        <input type="number" id="largura" value="6.0" step="0.1" oninput="desenharPlanta()">
+      </div>
+      <div>
+        <label>Comprimento (m):</label>
+        <input type="number" id="comprimento" value="9.7" step="0.1" oninput="desenharPlanta()">
+      </div>
+      <div>
+        <label>Vão Livre / Abertura (m):</label>
+        <input type="number" id="vao" value="3.2" step="0.1" oninput="desenharPlanta()">
+      </div>
+      <div>
+        <label>Altura / Pé-direito (m):</label>
+        <input type="number" id="altura" value="3.0" step="0.1" oninput="desenharPlanta()">
+      </div>
+    </div>
+    <div class="dados" id="info"></div>
+  </div>
+
+  <canvas id="planta" width="360" height="320"></canvas>
+
+  <script>
+    const canvas = document.getElementById('planta');
+    const ctx = canvas.getContext('2d');
+
+    function desenharPlanta() {
+      const L = parseFloat(document.getElementById('largura').value) || 1;
+      const C = parseFloat(document.getElementById('comprimento').value) || 1;
+      const V = Math.min(parseFloat(document.getElementById('vao').value) || 0, L);
+      const H = parseFloat(document.getElementById('altura').value) || 1;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Escala automática para caber no canvas com margem
+      const margem = 45;
+      const escalaX = (canvas.width - margem * 2) / L;
+      const escalaY = (canvas.height - margem * 2) / C;
+      const escala = Math.min(escalaX, escalaY);
+
+      const wPx = L * escala;
+      const hPx = C * escala;
+      const x0 = (canvas.width - wPx) / 2;
+      const y0 = (canvas.height - hPx) / 2;
+
+      // Grade interna (1m x 1m)
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 1;
+      for (let m = 1; m < L; m++) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + m * escala, y0);
+        ctx.lineTo(x0 + m * escala, y0 + hPx);
+        ctx.stroke();
+      }
+      for (let m = 1; m < C; m++) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + m * escala);
+        ctx.lineTo(x0 + wPx, y0 + m * escala);
+        ctx.stroke();
+      }
+
+      // Paredes do ambiente
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x0, y0, wPx, hPx);
+
+      // Destaque do Vão Livre na parede frontal
+      const vaoPx = V * escala;
+      const xVao = x0 + (wPx - vaoPx) / 2;
+      ctx.clearRect(xVao, y0 + hPx - 4, vaoPx, 8);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xVao, y0 + hPx);
+      ctx.lineTo(xVao + vaoPx, y0 + hPx);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cálculos estruturais e proporcionais
+      const area = L * C;
+      const volume = area * H;
+      const diagonal = Math.hypot(L, C);
+      const razao = Math.max(L, C) / Math.min(L, C);
+      const percVao = (V / L) * 100;
+
+      document.getElementById('info').innerHTML = `
+        <strong>Área:</strong> ${area.toFixed(2)} m² | <strong>Volume:</strong> ${volume.toFixed(1)} m³<br>
+        <strong>Diagonal (Pitágoras):</strong> ${diagonal.toFixed(2)} m<br>
+        <strong>Proporção Planta:</strong> ${razao.toFixed(2)}:1 (Áurea ≈ 1.62)<br>
+        <strong>Abertura do Vão:</strong> ${percVao.toFixed(0)}% da largura frontal
+      `;
+    }
+
+    desenharPlanta();
+  </script>
+</body>
+</html>
+
