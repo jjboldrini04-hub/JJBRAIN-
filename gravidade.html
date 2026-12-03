@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravidade & Força Centrífuga | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #1e293b;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    h3 { margin: 0 0 12px 0; color: #38bdf8; }
+    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 10px; }
+    input[type="range"] { width: 100%; margin: 6px 0 12px; }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    canvas {
+      background: #020617;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
+
+  <div class="painel">
+    <h3>Gravidade vs. Força Centrífuga</h3>
+    <label>Atração Gravitacional: <strong id="valG">0.35</strong></label>
+    <input type="range" id="gravidade" min="0.05" max="1.0" step="0.05" value="0.35">
+
+    <label>Velocidade Tangencial (Rotação): <strong id="valV">2.6</strong></label>
+    <input type="range" id="velocidade" min="0" max="5.0" step="0.1" value="2.6">
+
+    <button onclick="reiniciar()">Lançar Novo Corpo em Órbita</button>
+  </div>
+
+  <canvas id="tela" width="360" height="360"></canvas>
+
+  <script>
+    const canvas = document.getElementById('tela');
+    const ctx = canvas.getContext('2d');
+    const inputG = document.getElementById('gravidade');
+    const inputV = document.getElementById('velocidade');
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    let rastro = [];
+    let corpo = {};
+
+    function reiniciar() {
+      const v = parseFloat(inputV.value);
+      corpo = { x: cx, y: cy - 100, vx: v, vy: 0 };
+      rastro = [];
+    }
+
+    inputG.addEventListener('input', () => {
+      document.getElementById('valG').innerText = parseFloat(inputG.value).toFixed(2);
+    });
+
+    inputV.addEventListener('input', () => {
+      document.getElementById('valV').innerText = parseFloat(inputV.value).toFixed(1);
+      reiniciar();
+    });
+
+    function atualizar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Núcleo central (massa)
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+
+      // Cálculo vetorial da gravidade
+      const dx = cx - corpo.x;
+      const dy = cy - corpo.y;
+      const dist = Math.hypot(dx, dy);
+      const G = parseFloat(inputG.value) * 1000;
+
+      if (dist > 16) {
+        const forca = G / (dist * dist);
+        corpo.vx += (dx / dist) * forca;
+        corpo.vy += (dy / dist) * forca;
+        corpo.x += corpo.vx;
+        corpo.y += corpo.vy;
+
+        rastro.push({ x: corpo.x, y: corpo.y });
+        if (rastro.length > 180) rastro.shift();
+      }
+
+      // Desenhar rastro da trajetória
+      ctx.beginPath();
+      for (let i = 0; i < rastro.length; i++) {
+        if (i === 0) ctx.moveTo(rastro[i].x, rastro[i].y);
+        else ctx.lineTo(rastro[i].x, rastro[i].y);
+      }
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Desenhar corpo em movimento
+      ctx.beginPath();
+      ctx.arc(corpo.x, corpo.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+
+      requestAnimationFrame(atualizar);
+    }
+
+    reiniciar();
+    atualizar();
+  </script>
+</body>
+</html>
