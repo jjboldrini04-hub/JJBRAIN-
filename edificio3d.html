@@ -12,17 +12,16 @@
       font-family: system-ui, sans-serif;
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
     .topo {
       background: #111827;
-      padding: 12px 16px;
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #1f2937;
-      z-index: 10;
     }
     .topo a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
     .topo span { font-size: 12px; color: #94a3b8; }
@@ -37,11 +36,10 @@
     .controles {
       background: #111827;
       border-top: 1px solid #1f2937;
-      padding: 14px 16px;
+      padding: 12px 16px 18px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      z-index: 10;
     }
     .ctrl-item label {
       display: flex;
@@ -56,7 +54,7 @@
       color: #fff;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 4px;
+      padding: 5px;
       font-size: 12px;
     }
   </style>
@@ -93,54 +91,40 @@
     </div>
   </div>
 
-  <!-- Importação do motor 3D Three.js -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
-  </script>
+  <!-- Carregamento clássico compatível com Android -->
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
+  <script>
     const container = document.getElementById('viewport');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x090d16);
 
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(14, 12, 16);
+    camera.position.set(15, 13, 17);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    // Controles 360° por toque e mouse
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 3, 0);
 
-    // Iluminação arquitetônica
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
     dirLight.position.set(15, 25, 15);
     scene.add(dirLight);
 
-    // Grade de solo (escala 1m)
     const grid = new THREE.GridHelper(30, 30, 0x38bdf8, 0x1e293b);
     scene.add(grid);
 
-    // Grupo do edifício
     const edificioGroup = new THREE.Group();
     scene.add(edificioGroup);
 
-    // Gerador procedural de textura para dar relevo realista
     function criarTextura(tipo) {
       const canvas = document.createElement('canvas');
       canvas.width = 128;
@@ -162,9 +146,7 @@
         ctx.fillStyle = '#9a3412';
         ctx.fillRect(0, 0, 128, 128);
         ctx.fillStyle = '#7c2d12';
-        for (let y = 0; y < 128; y += 16) {
-          ctx.fillRect(0, y, 128, 2);
-        }
+        for (let y = 0; y < 128; y += 16) ctx.fillRect(0, y, 128, 2);
       } else {
         ctx.fillStyle = '#0284c7';
         ctx.fillRect(0, 0, 128, 128);
@@ -201,7 +183,7 @@
       const matVidro = new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         emissive: 0x0369a1,
-        emissiveIntensity: 0.35,
+        emissiveIntensity: 0.4,
         roughness: 0.1,
         metalness: 0.8
       });
@@ -211,17 +193,14 @@
       for (let i = 0; i < andares; i++) {
         const yBase = i * peDireito;
 
-        // Laje do pavimento
         const laje = new THREE.Mesh(new THREE.BoxGeometry(largura + 0.4, 0.25, profundidade + 0.4), matLaje);
         laje.position.y = yBase + 0.125;
         edificioGroup.add(laje);
 
-        // Volume estrutural interno
         const miolo = new THREE.Mesh(new THREE.BoxGeometry(largura * 0.92, peDireito - 0.25, profundidade * 0.92), matParede);
         miolo.position.y = yBase + peDireito / 2;
         edificioGroup.add(miolo);
 
-        // Vãos / Janelas panorâmicas nas 4 faces
         const larguraJanelaFrente = largura * percJanela;
         const larguraJanelaLateral = profundidade * percJanela;
         const alturaJanela = peDireito * 0.65;
@@ -235,7 +214,6 @@
         edificioGroup.add(janelaLado);
       }
 
-      // Laje de cobertura
       const topo = new THREE.Mesh(new THREE.BoxGeometry(largura + 0.6, 0.3, profundidade + 0.6), matLaje);
       topo.position.y = andares * peDireito + 0.15;
       edificioGroup.add(topo);
@@ -262,13 +240,5 @@
   </script>
 </body>
 </html>
-      <!-- Card 5 -->
-      <a href="edificio3d.html" class="card">
-        <div>
-          <div class="card-tag">Modelagem 3D & CAD</div>
-          <h2>Simulador 3D de Edifícios (360°)</h2>
-          <p>Visualização espacial interativa em 360° com ajuste de pavimentos, texturas e aberturas de fachada.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+
 
