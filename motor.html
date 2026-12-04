@@ -15,31 +15,68 @@
       align-items: center;
       padding: 20px;
     }
-    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 14px; }
     .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
     .painel {
       background: #0b2920;
       border: 1px solid #1e4d3e;
-      padding: 18px;
+      padding: 16px;
       border-radius: 12px;
       width: 100%;
       max-width: 380px;
       box-sizing: border-box;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     h3 { margin: 0 0 8px 0; color: #fbbf24; }
-    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 6px; }
     input[type="range"] { width: 100%; margin: 8px 0; }
-    .fase-badge {
-      display: inline-block;
+    .controles-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       margin-top: 6px;
-      padding: 4px 10px;
+    }
+    .fase-badge {
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: bold;
       background: #051812;
       color: #38bdf8;
+      border: 1px solid #1e4d3e;
     }
+    button {
+      background: #1e4d3e;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.ativo {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .telemetria {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1e4d3e;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .telemetria div {
+      background: #051812;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .telemetria strong { color: #fbbf24; font-size: 14px; display: block; }
     canvas {
       background: #030f0b;
       border-radius: 12px;
@@ -55,12 +92,21 @@
 
   <div class="painel">
     <h3>Motor 4 Tempos (Ciclo Otto)</h3>
-    <label>Rotação (RPM): <strong id="vRpm">1200 RPM</strong></label>
+    <label>Rotação Real: <strong id="vRpm">1200 RPM</strong></label>
     <input type="range" id="rpm" min="200" max="6000" step="100" value="1200">
-    <div>Tempo atual: <span class="fase-badge" id="faseTexto">1. Admissão</span></div>
+    
+    <div class="controles-linha">
+      <span class="fase-badge" id="faseTexto">1. Admissão</span>
+      <button id="btnSlow" onclick="alternarSlow()">Câmera Lenta: OFF</button>
+    </div>
+
+    <div class="telemetria">
+      <div>Ângulo Virabrequim <strong id="vAngulo">0°</strong></div>
+      <div>Vel. Pistão <strong id="vVelPistao">0.0 m/s</strong></div>
+    </div>
   </div>
 
-  <canvas id="motorCanvas" width="360" height="400"></canvas>
+  <canvas id="motorCanvas" width="360" height="390"></canvas>
 
   <script>
     const canvas = document.getElementById('motorCanvas');
@@ -68,43 +114,59 @@
     const rpmSlider = document.getElementById('rpm');
     const vRpm = document.getElementById('vRpm');
     const faseTexto = document.getElementById('faseTexto');
+    const btnSlow = document.getElementById('btnSlow');
 
-    let angulo = 0; // 0 a 4*PI (720 graus = ciclo completo de 4 tempos)
+    let angulo = 0; // 0 a 4*PI (720 graus)
+    let cameraLenta = false;
 
     rpmSlider.addEventListener('input', () => {
       vRpm.innerText = rpmSlider.value + ' RPM';
     });
 
+    function alternarSlow() {
+      cameraLenta = !cameraLenta;
+      btnSlow.innerText = cameraLenta ? "Câmera Lenta: ON (0.15x)" : "Câmera Lenta: OFF";
+      btnSlow.classList.toggle('ativo', cameraLenta);
+    }
+
     function desenharMotor() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const rpm = parseFloat(rpmSlider.value);
-      const radPorFrame = (rpm / 60) * (Math.PI * 2) / 60;
-      angulo = (angulo + radPorFrame * 0.25) % (Math.PI * 4);
+      const omega = (rpm * 2 * Math.PI) / 60; // rad/s reais
+      const fatorTempo = cameraLenta ? 0.035 : 0.25;
+      const radPorFrame = (omega / 60) * fatorTempo;
+      angulo = (angulo + radPorFrame) % (Math.PI * 4);
+
+      // Cálculo físico real (curso 86mm -> r = 0.043m, biela = 0.140m)
+      const rReal = 0.043;
+      const lReal = 0.140;
+      const lambda = rReal / lReal;
+      const velInstantanea = Math.abs(rReal * omega * (Math.sin(angulo) + (lambda / 2) * Math.sin(2 * angulo)));
+
+      const graus = (angulo * 180 / Math.PI);
+      document.getElementById('vAngulo').innerText = Math.floor(graus) + '°';
+      document.getElementById('vVelPistao').innerText = velInstantanea.toFixed(1) + ' m/s';
 
       const cx = canvas.width / 2;
-      const cyVirabrequim = 290;
+      const cyVirabrequim = 285;
       const rManivela = 42;
       const lBiela = 125;
 
-      // Posição do pino do virabrequim
       const pinoX = cx + rManivela * Math.sin(angulo);
       const pinoY = cyVirabrequim - rManivela * Math.cos(angulo);
 
-      // Cinemática exata do pistão
       const dx = pinoX - cx;
       const dyBiela = Math.sqrt(lBiela * lBiela - dx * dx);
       const pistaoY = pinoY - dyBiela;
 
-      // Determinar fase do ciclo (0 a 720°)
-      const graus = (angulo * 180 / Math.PI);
       let corCamara = 'rgba(56, 189, 248, 0.15)';
       let admAberta = false;
       let escAberta = false;
       let faisca = false;
 
       if (graus < 180) {
-        faseTexto.innerText = "1. Admissão (Ar + Combustível)";
+        faseTexto.innerText = "1. Admissão";
         corCamara = 'rgba(56, 189, 248, 0.35)';
         admAberta = true;
       } else if (graus < 360) {
@@ -112,20 +174,20 @@
         const fator = (graus - 180) / 180;
         corCamara = `rgba(251, 191, 36, ${0.2 + fator * 0.45})`;
       } else if (graus < 540) {
-        faseTexto.innerText = "3. Combustão / Expansão";
+        faseTexto.innerText = "3. Combustão";
         const fator = 1 - (graus - 360) / 180;
         corCamara = `rgba(239, 68, 68, ${0.25 + fator * 0.65})`;
-        if (graus < 385) faisca = true;
+        if (graus < 390) faisca = true;
       } else {
-        faseTexto.innerText = "4. Escape (Gases)";
+        faseTexto.innerText = "4. Escape";
         corCamara = 'rgba(148, 163, 184, 0.35)';
         escAberta = true;
       }
 
-      const topoCilindro = 75;
+      const topoCilindro = 70;
       const larguraCilindro = 96;
 
-      // Câmara de combustão (gases)
+      // Câmara de combustão
       ctx.fillStyle = corCamara;
       ctx.fillRect(cx - larguraCilindro / 2, topoCilindro, larguraCilindro, pistaoY - topoCilindro);
 
@@ -134,35 +196,34 @@
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(cx - larguraCilindro / 2, topoCilindro);
-      ctx.lineTo(cx - larguraCilindro / 2, 245);
+      ctx.lineTo(cx - larguraCilindro / 2, 240);
       ctx.moveTo(cx + larguraCilindro / 2, topoCilindro);
-      ctx.lineTo(cx + larguraCilindro / 2, 245);
+      ctx.lineTo(cx + larguraCilindro / 2, 240);
       ctx.stroke();
 
-      // Válvula de Admissão (esquerda) e Escape (direita)
+      // Válvulas
       ctx.fillStyle = admAberta ? '#38bdf8' : '#64748b';
       ctx.fillRect(cx - 32, topoCilindro - 18 + (admAberta ? 8 : 0), 22, 6);
       ctx.fillStyle = escAberta ? '#ef4444' : '#64748b';
       ctx.fillRect(cx + 10, topoCilindro - 18 + (escAberta ? 8 : 0), 22, 6);
 
-      // Vela de ignição no centro
+      // Vela de ignição
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(cx - 4, topoCilindro - 22, 8, 22);
       if (faisca) {
         ctx.beginPath();
-        ctx.arc(cx, topoCilindro + 6, 12, 0, Math.PI * 2);
+        ctx.arc(cx, topoCilindro + 6, 13, 0, Math.PI * 2);
         ctx.fillStyle = '#fef08a';
         ctx.fill();
       }
 
-      // Disco do virabrequim
+      // Virabrequim e Biela
       ctx.beginPath();
       ctx.arc(cx, cyVirabrequim, rManivela + 10, 0, Math.PI * 2);
       ctx.strokeStyle = '#1e4d3e';
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Biela
       ctx.beginPath();
       ctx.moveTo(pinoX, pinoY);
       ctx.lineTo(cx, pistaoY + 18);
@@ -177,7 +238,7 @@
       ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 8, larguraCilindro - 6, 3);
       ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 15, larguraCilindro - 6, 3);
 
-      // Pino do virabrequim
+      // Pino
       ctx.beginPath();
       ctx.arc(pinoX, pinoY, 6, 0, Math.PI * 2);
       ctx.fillStyle = '#fbbf24';
@@ -190,3 +251,4 @@
   </script>
 </body>
 </html>
+
