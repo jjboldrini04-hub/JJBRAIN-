@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Maquete 3D por Coordenadas | JJBRAIN</title>
+  <title>Maquete 3D & Estudo Solar | JJBRAIN</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -74,18 +74,19 @@
       border-top: 1px solid #1e4d3e;
       padding: 10px 14px 16px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
     }
     .ctrl-item label {
-      display: block;
+      display: flex;
+      justify-content: space-between;
       font-size: 11px;
       color: #cbd5e1;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     input[type="range"], input[type="color"] {
       width: 100%;
-      height: 28px;
+      height: 26px;
       background: #051812;
       border: 1px solid #1e4d3e;
       border-radius: 6px;
@@ -96,18 +97,22 @@
 <body>
   <div class="topo">
     <a href="index.html">← Voltar ao JJBRAIN</a>
-    <span>3D 360° • OpenStreetMap</span>
+    <span>3D 360° • Estudo Solar</span>
   </div>
 
   <div class="busca-bar">
     <input type="text" id="coords" placeholder="Lat, Lon (ex: -29.9852, -50.1331)">
     <button onclick="buscarPredio()">Gerar 3D</button>
   </div>
-  <div id="status">Digite latitude e longitude (copiadas do Google Maps) e toque em Gerar 3D.</div>
+  <div id="status">Digite latitude e longitude ou ajuste a altura, cores e horário do sol.</div>
 
   <div id="viewport"></div>
 
   <div class="controles">
+    <div class="ctrl-item">
+      <label>Sol (Horário): <strong id="vHora">10:00</strong></label>
+      <input type="range" id="horaSol" min="6" max="18" step="0.5" value="10" oninput="atualizarSol()">
+    </div>
     <div class="ctrl-item">
       <label>Altura: <strong id="vAltura">12m</strong></label>
       <input type="range" id="altura" min="3" max="45" step="1" value="12" oninput="atualizarModelo()">
@@ -117,7 +122,7 @@
       <input type="color" id="corFachada" value="#e2e8f0" oninput="atualizarModelo()">
     </div>
     <div class="ctrl-item">
-      <label>Cor Detalhes:</label>
+      <label>Cor Cobertura:</label>
       <input type="color" id="corTopo" value="#ef4444" oninput="atualizarModelo()">
     </div>
   </div>
@@ -131,35 +136,92 @@
     scene.background = new THREE.Color(0x051812);
 
     const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 500);
-    camera.position.set(25, 25, 30);
+    camera.position.set(28, 26, 32);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 6, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    dirLight.position.set(30, 50, 30);
-    scene.add(dirLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+    // Luz Solar com projeção de sombras
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 150;
+    const d = 45;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    // Esfera visual representando o Sol no céu
+    const sunSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.8, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    scene.add(sunSphere);
+
+    // Plano do solo que recebe a sombra do edifício
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(100, 100),
+      new THREE.MeshStandardMaterial({ color: 0x072219, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
     const grid = new THREE.GridHelper(80, 40, 0xfbbf24, 0x123c30);
+    grid.position.y = 0.02;
     scene.add(grid);
+
+    // Indicador Norte (seta vermelha no solo)
+    const norteCone = new THREE.Mesh(
+      new THREE.ConeGeometry(1.2, 3, 4),
+      new THREE.MeshBasicMaterial({ color: 0xef4444 })
+    );
+    norteCone.rotation.x = -Math.PI / 2;
+    norteCone.position.set(0, 0.2, -36);
+    scene.add(norteCone);
 
     const predioGroup = new THREE.Group();
     scene.add(predioGroup);
 
-    // Polígono padrão inicial (caso ainda não tenha buscado coordenadas)
     let pontosPlanta = [
       { x: -6, z: -8 },
       { x: 6, z: -8 },
       { x: 6, z: 8 },
       { x: -6, z: 8 }
     ];
+
+    function atualizarSol() {
+      const hora = parseFloat(document.getElementById('horaSol').value);
+      const horasInt = Math.floor(hora);
+      const mins = (hora % 1) === 0.5 ? "30" : "00";
+      document.getElementById('vHora').innerText = `${String(horasInt).padStart(2, '0')}:${mins}`;
+
+      // Ângulo de 6h (Leste, +X) até 18h (Oeste, -X)
+      const progresso = (hora - 6) / 12; // 0 a 1
+      const anguloSol = progresso * Math.PI;
+      const raioSol = 48;
+
+      const sx = Math.cos(anguloSol) * raioSol;
+      const sy = Math.max(4, Math.sin(anguloSol) * raioSol);
+      const sz = -12; // Leve inclinação Norte (hemisfério sul)
+
+      sunLight.position.set(sx, sy, sz);
+      sunSphere.position.set(sx, sy, sz);
+    }
 
     function atualizarModelo() {
       while (predioGroup.children.length > 0) {
@@ -171,7 +233,6 @@
       const corTopo = document.getElementById('corTopo').value;
       document.getElementById('vAltura').innerText = altura + 'm';
 
-      // Cria a forma 2D da planta
       const shape = new THREE.Shape();
       pontosPlanta.forEach((p, idx) => {
         if (idx === 0) shape.moveTo(p.x, p.z);
@@ -179,20 +240,19 @@
       });
       shape.closePath();
 
-      // Extruda a planta para 3D na altura desejada
-      const extrudeSettings = { depth: altura, bevelEnabled: false };
-      const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-      geom.rotateX(-Math.PI / 2); // Coloca de pé no eixo Y
+      const geom = new THREE.ExtrudeGeometry(shape, { depth: altura, bevelEnabled: false });
+      geom.rotateX(-Math.PI / 2);
 
       const matFachada = new THREE.MeshStandardMaterial({ color: corFachada, roughness: 0.6 });
       const matTopo = new THREE.MeshStandardMaterial({ color: corTopo, roughness: 0.5 });
 
       const mesh = new THREE.Mesh(geom, [matTopo, matFachada]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
       predioGroup.add(mesh);
 
-      // Contorno arquitetônico das arestas
       const edges = new THREE.EdgesGeometry(geom);
-      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x090d16 }));
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x051812 }));
       predioGroup.add(line);
     }
 
@@ -216,12 +276,11 @@
         const data = await res.json();
 
         if (!data.elements || data.elements.length === 0) {
-          document.getElementById('status').innerText = "Prédio não mapeado no OSM neste ponto. Usando planta base editável.";
+          document.getElementById('status').innerText = "Prédio não mapeado no OSM neste ponto. Usando planta base.";
           atualizarModelo();
           return;
         }
 
-        // Pega o edifício mais próximo do ponto clicado
         const geom = data.elements[0].geometry;
         const metrosPorGrauLat = 111320;
         const metrosPorGrauLon = 111320 * Math.cos(lat * Math.PI / 180);
@@ -231,34 +290,13 @@
           z: -(pt.lat - lat) * metrosPorGrauLat
         }));
 
-        // Se o mapa tiver informação de andares, ajusta a altura automaticamente
         const tags = data.elements[0].tags || {};
         if (tags['building:levels']) {
           const estAltura = Math.min(45, Math.max(3, parseInt(tags['building:levels']) * 3));
           document.getElementById('altura').value = estAltura;
         }
 
-        document.getElementById('status').innerText = "Contorno real carregado! Arraste para girar 360° e mude as cores.";
+        document.getElementById('status').innerText = "Contorno real carregado! Arraste o horário do Sol para ver as sombras.";
         atualizarModelo();
       } catch (e) {
-        document.getElementById('status').innerText = "Erro de conexão com o mapa. Tente novamente.";
-      }
-    }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    atualizarModelo();
-    animate();
-  </script>
-</body>
-</html>
