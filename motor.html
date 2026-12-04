@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mecânica & Ciclo Otto | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #051812;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #0b2920;
+      border: 1px solid #1e4d3e;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+    }
+    h3 { margin: 0 0 8px 0; color: #fbbf24; }
+    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+    input[type="range"] { width: 100%; margin: 8px 0; }
+    .fase-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #051812;
+      color: #38bdf8;
+    }
+    canvas {
+      background: #030f0b;
+      border-radius: 12px;
+      border: 1px solid #1e4d3e;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
+
+  <div class="painel">
+    <h3>Motor 4 Tempos (Ciclo Otto)</h3>
+    <label>Rotação (RPM): <strong id="vRpm">1200 RPM</strong></label>
+    <input type="range" id="rpm" min="200" max="6000" step="100" value="1200">
+    <div>Tempo atual: <span class="fase-badge" id="faseTexto">1. Admissão</span></div>
+  </div>
+
+  <canvas id="motorCanvas" width="360" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('motorCanvas');
+    const ctx = canvas.getContext('2d');
+    const rpmSlider = document.getElementById('rpm');
+    const vRpm = document.getElementById('vRpm');
+    const faseTexto = document.getElementById('faseTexto');
+
+    let angulo = 0; // 0 a 4*PI (720 graus = ciclo completo de 4 tempos)
+
+    rpmSlider.addEventListener('input', () => {
+      vRpm.innerText = rpmSlider.value + ' RPM';
+    });
+
+    function desenharMotor() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const rpm = parseFloat(rpmSlider.value);
+      const radPorFrame = (rpm / 60) * (Math.PI * 2) / 60;
+      angulo = (angulo + radPorFrame * 0.25) % (Math.PI * 4);
+
+      const cx = canvas.width / 2;
+      const cyVirabrequim = 290;
+      const rManivela = 42;
+      const lBiela = 125;
+
+      // Posição do pino do virabrequim
+      const pinoX = cx + rManivela * Math.sin(angulo);
+      const pinoY = cyVirabrequim - rManivela * Math.cos(angulo);
+
+      // Cinemática exata do pistão
+      const dx = pinoX - cx;
+      const dyBiela = Math.sqrt(lBiela * lBiela - dx * dx);
+      const pistaoY = pinoY - dyBiela;
+
+      // Determinar fase do ciclo (0 a 720°)
+      const graus = (angulo * 180 / Math.PI);
+      let corCamara = 'rgba(56, 189, 248, 0.15)';
+      let admAberta = false;
+      let escAberta = false;
+      let faisca = false;
+
+      if (graus < 180) {
+        faseTexto.innerText = "1. Admissão (Ar + Combustível)";
+        corCamara = 'rgba(56, 189, 248, 0.35)';
+        admAberta = true;
+      } else if (graus < 360) {
+        faseTexto.innerText = "2. Compressão";
+        const fator = (graus - 180) / 180;
+        corCamara = `rgba(251, 191, 36, ${0.2 + fator * 0.45})`;
+      } else if (graus < 540) {
+        faseTexto.innerText = "3. Combustão / Expansão";
+        const fator = 1 - (graus - 360) / 180;
+        corCamara = `rgba(239, 68, 68, ${0.25 + fator * 0.65})`;
+        if (graus < 385) faisca = true;
+      } else {
+        faseTexto.innerText = "4. Escape (Gases)";
+        corCamara = 'rgba(148, 163, 184, 0.35)';
+        escAberta = true;
+      }
+
+      const topoCilindro = 75;
+      const larguraCilindro = 96;
+
+      // Câmara de combustão (gases)
+      ctx.fillStyle = corCamara;
+      ctx.fillRect(cx - larguraCilindro / 2, topoCilindro, larguraCilindro, pistaoY - topoCilindro);
+
+      // Paredes do cilindro
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx - larguraCilindro / 2, 245);
+      ctx.moveTo(cx + larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx + larguraCilindro / 2, 245);
+      ctx.stroke();
+
+      // Válvula de Admissão (esquerda) e Escape (direita)
+      ctx.fillStyle = admAberta ? '#38bdf8' : '#64748b';
+      ctx.fillRect(cx - 32, topoCilindro - 18 + (admAberta ? 8 : 0), 22, 6);
+      ctx.fillStyle = escAberta ? '#ef4444' : '#64748b';
+      ctx.fillRect(cx + 10, topoCilindro - 18 + (escAberta ? 8 : 0), 22, 6);
+
+      // Vela de ignição no centro
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - 4, topoCilindro - 22, 8, 22);
+      if (faisca) {
+        ctx.beginPath();
+        ctx.arc(cx, topoCilindro + 6, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+      }
+
+      // Disco do virabrequim
+      ctx.beginPath();
+      ctx.arc(cx, cyVirabrequim, rManivela + 10, 0, Math.PI * 2);
+      ctx.strokeStyle = '#1e4d3e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Biela
+      ctx.beginPath();
+      ctx.moveTo(pinoX, pinoY);
+      ctx.lineTo(cx, pistaoY + 18);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      // Pistão
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY, larguraCilindro - 6, 36);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 8, larguraCilindro - 6, 3);
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 15, larguraCilindro - 6, 3);
+
+      // Pino do virabrequim
+      ctx.beginPath();
+      ctx.arc(pinoX, pinoY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+
+      requestAnimationFrame(desenharMotor);
+    }
+
+    desenharMotor();
+  </script>
+</body>
+</html>
