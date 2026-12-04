@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Maquete 3D por Coordenadas | JJBRAIN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #051812;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .topo {
+      background: #0b2920;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e4d3e;
+    }
+    .topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .topo span { font-size: 11px; color: #fbbf24; font-weight: 600; }
+
+    .busca-bar {
+      background: #0b2920;
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #1e4d3e;
+    }
+    .busca-bar input {
+      flex: 1;
+      background: #051812;
+      border: 1px solid #1e4d3e;
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .busca-bar button {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #status {
+      background: #051812;
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 4px 12px;
+      text-align: center;
+    }
+
+    #viewport {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      touch-action: none;
+    }
+
+    .controles {
+      background: #0b2920;
+      border-top: 1px solid #1e4d3e;
+      padding: 10px 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .ctrl-item label {
+      display: block;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    input[type="range"], input[type="color"] {
+      width: 100%;
+      height: 28px;
+      background: #051812;
+      border: 1px solid #1e4d3e;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+    <span>3D 360° • OpenStreetMap</span>
+  </div>
+
+  <div class="busca-bar">
+    <input type="text" id="coords" placeholder="Lat, Lon (ex: -29.9852, -50.1331)">
+    <button onclick="buscarPredio()">Gerar 3D</button>
+  </div>
+  <div id="status">Digite latitude e longitude (copiadas do Google Maps) e toque em Gerar 3D.</div>
+
+  <div id="viewport"></div>
+
+  <div class="controles">
+    <div class="ctrl-item">
+      <label>Altura: <strong id="vAltura">12m</strong></label>
+      <input type="range" id="altura" min="3" max="45" step="1" value="12" oninput="atualizarModelo()">
+    </div>
+    <div class="ctrl-item">
+      <label>Cor Fachada:</label>
+      <input type="color" id="corFachada" value="#e2e8f0" oninput="atualizarModelo()">
+    </div>
+    <div class="ctrl-item">
+      <label>Cor Detalhes:</label>
+      <input type="color" id="corTopo" value="#ef4444" oninput="atualizarModelo()">
+    </div>
+  </div>
+
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
+
+  <script>
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x051812);
+
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 500);
+    camera.position.set(25, 25, 30);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 6, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(30, 50, 30);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(80, 40, 0xfbbf24, 0x123c30);
+    scene.add(grid);
+
+    const predioGroup = new THREE.Group();
+    scene.add(predioGroup);
+
+    // Polígono padrão inicial (caso ainda não tenha buscado coordenadas)
+    let pontosPlanta = [
+      { x: -6, z: -8 },
+      { x: 6, z: -8 },
+      { x: 6, z: 8 },
+      { x: -6, z: 8 }
+    ];
+
+    function atualizarModelo() {
+      while (predioGroup.children.length > 0) {
+        predioGroup.remove(predioGroup.children[0]);
+      }
+
+      const altura = parseFloat(document.getElementById('altura').value);
+      const corFachada = document.getElementById('corFachada').value;
+      const corTopo = document.getElementById('corTopo').value;
+      document.getElementById('vAltura').innerText = altura + 'm';
+
+      // Cria a forma 2D da planta
+      const shape = new THREE.Shape();
+      pontosPlanta.forEach((p, idx) => {
+        if (idx === 0) shape.moveTo(p.x, p.z);
+        else shape.lineTo(p.x, p.z);
+      });
+      shape.closePath();
+
+      // Extruda a planta para 3D na altura desejada
+      const extrudeSettings = { depth: altura, bevelEnabled: false };
+      const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      geom.rotateX(-Math.PI / 2); // Coloca de pé no eixo Y
+
+      const matFachada = new THREE.MeshStandardMaterial({ color: corFachada, roughness: 0.6 });
+      const matTopo = new THREE.MeshStandardMaterial({ color: corTopo, roughness: 0.5 });
+
+      const mesh = new THREE.Mesh(geom, [matTopo, matFachada]);
+      predioGroup.add(mesh);
+
+      // Contorno arquitetônico das arestas
+      const edges = new THREE.EdgesGeometry(geom);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x090d16 }));
+      predioGroup.add(line);
+    }
+
+    async function buscarPredio() {
+      const input = document.getElementById('coords').value.trim();
+      const partes = input.split(',').map(s => parseFloat(s.trim()));
+
+      if (partes.length !== 2 || isNaN(partes[0]) || isNaN(partes[1])) {
+        document.getElementById('status').innerText = "Formato inválido. Cole como: -29.9852, -50.1331";
+        return;
+      }
+
+      const [lat, lon] = partes;
+      document.getElementById('status').innerText = "Consultando contorno real no OpenStreetMap...";
+
+      const query = `[out:json][timeout:10];way["building"](around:35,${lat},${lon});out geom;`;
+      const url = "https://overpass-api.de" + encodeURIComponent(query);
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.elements || data.elements.length === 0) {
+          document.getElementById('status').innerText = "Prédio não mapeado no OSM neste ponto. Usando planta base editável.";
+          atualizarModelo();
+          return;
+        }
+
+        // Pega o edifício mais próximo do ponto clicado
+        const geom = data.elements[0].geometry;
+        const metrosPorGrauLat = 111320;
+        const metrosPorGrauLon = 111320 * Math.cos(lat * Math.PI / 180);
+
+        pontosPlanta = geom.map(pt => ({
+          x: (pt.lon - lon) * metrosPorGrauLon,
+          z: -(pt.lat - lat) * metrosPorGrauLat
+        }));
+
+        // Se o mapa tiver informação de andares, ajusta a altura automaticamente
+        const tags = data.elements[0].tags || {};
+        if (tags['building:levels']) {
+          const estAltura = Math.min(45, Math.max(3, parseInt(tags['building:levels']) * 3));
+          document.getElementById('altura').value = estAltura;
+        }
+
+        document.getElementById('status').innerText = "Contorno real carregado! Arraste para girar 360° e mude as cores.";
+        atualizarModelo();
+      } catch (e) {
+        document.getElementById('status').innerText = "Erro de conexão com o mapa. Tente novamente.";
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    atualizarModelo();
+    animate();
+  </script>
+</body>
+</html>
