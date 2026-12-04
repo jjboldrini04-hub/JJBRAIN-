@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ondas & Acústica | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #051812;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #0b2920;
+      border: 1px solid #1e4d3e;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+    }
+    h3 { margin: 0 0 10px 0; color: #fbbf24; }
+    label { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-top: 8px; }
+    input[type="range"] { width: 100%; margin: 4px 0 8px; }
+    canvas {
+      background: #030f0b;
+      border-radius: 12px;
+      border: 1px solid #1e4d3e;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
+
+  <div class="painel">
+    <h3>Interferência de Ondas</h3>
+    <label>Frequência Onda 1 (Azul): <strong id="vF1">3 Hz</strong></label>
+    <input type="range" id="f1" min="1" max="10" step="0.5" value="3">
+
+    <label>Frequência Onda 2 (Vermelha): <strong id="vF2">3.5 Hz</strong></label>
+    <input type="range" id="f2" min="1" max="10" step="0.5" value="3.5">
+
+    <label>Defasagem (Fase): <strong id="vFase">0°</strong></label>
+    <input type="range" id="fase" min="0" max="360" step="15" value="0">
+  </div>
+
+  <canvas id="ondaCanvas" width="360" height="340"></canvas>
+
+  <script>
+    const canvas = document.getElementById('ondaCanvas');
+    const ctx = canvas.getContext('2d');
+    let tempo = 0;
+
+    function animarOndas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const f1 = parseFloat(document.getElementById('f1').value);
+      const f2 = parseFloat(document.getElementById('f2').value);
+      const faseGraus = parseFloat(document.getElementById('fase').value);
+      const faseRad = faseGraus * Math.PI / 180;
+
+      document.getElementById('vF1').innerText = f1 + ' Hz';
+      document.getElementById('vF2').innerText = f2 + ' Hz';
+      document.getElementById('vFase').innerText = faseGraus + '°';
+
+      // Onda 1 (superior)
+      desenharSenoide(70, 26, f1, 0, '#38bdf8', 1.5);
+      // Onda 2 (meio)
+      desenharSenoide(150, 26, f2, faseRad, '#ef4444', 1.5);
+
+      // Onda Resultante (inferior - soma das duas)
+      ctx.beginPath();
+      for (let x = 0; x < canvas.width; x++) {
+        const normX = (x / canvas.width) * Math.PI * 2;
+        const y1 = Math.sin(normX * f1 - tempo);
+        const y2 = Math.sin(normX * f2 - tempo + faseRad);
+        const ySoma = 255 + (y1 + y2) * 28;
+
+        if (x === 0) ctx.moveTo(x, ySoma);
+        else ctx.lineTo(x, ySoma);
+      }
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      tempo += 0.06;
+      requestAnimationFrame(animarOndas);
+    }
+
+    function desenharSenoide(yBase, amp, freq, fase, cor, espessura) {
+      ctx.beginPath();
+      for (let x = 0; x < canvas.width; x++) {
+        const normX = (x / canvas.width) * Math.PI * 2;
+        const y = yBase + Math.sin(normX * freq - tempo + fase) * amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = espessura;
+      ctx.stroke();
+    }
+
+    animarOndas();
+  </script>
+</body>
+</html>
