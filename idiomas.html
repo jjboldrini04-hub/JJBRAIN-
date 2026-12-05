@@ -3,233 +3,185 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JJBRAIN | Laboratório Visual & Sistemas</title>
+  <title>Matriz Poliglota | JJBRAIN</title>
   <style>
-    :root {
-      --bg: #051812;
-      --surface: #0b2920;
-      --surface-hover: #123c30;
-      --border: #1e4d3e;
-      --primary: #ef4444;
-      --accent: #fbbf24;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      padding: 32px 0 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.05em;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    header p {
-      color: var(--muted);
-      margin-top: 8px;
-      font-size: 15px;
-      max-width: 600px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+      margin: 0;
+      background: #051812;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--primary);
-      background: var(--surface-hover);
-    }
-
-    .card-tag {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .card h2 {
-      font-size: 1.2rem;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    .card-link {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--primary);
-      display: flex;
       align-items: center;
-      gap: 6px;
+      padding: 20px;
     }
-
-    footer {
-      margin-top: 48px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      text-align: center;
+    .nav-topo { width: 100%; max-width: 440px; margin-bottom: 14px; }
+    .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #0b2920;
+      border: 1px solid #1e4d3e;
+      padding: 18px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      box-sizing: border-box;
+    }
+    h3 { margin: 0 0 6px 0; color: #fbbf24; font-size: 18px; }
+    .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
+    select {
+      width: 100%;
+      background: #051812;
+      color: #fff;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .raiz-box {
+      background: #051812;
+      border-left: 3px solid #fbbf24;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .idioma-card {
+      background: #051812;
+      border: 1px solid #1e4d3e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .idioma-nome { font-size: 11px; color: #38bdf8; font-weight: bold; text-transform: uppercase; }
+    .palavra { font-size: 16px; font-weight: bold; color: #f8fafc; margin-top: 2px; }
+    .estrutura { font-size: 11px; color: #94a3b8; }
+    button {
+      background: #1e4d3e;
+      color: #fff;
+      border: 1px solid #1e4d3e;
+      padding: 8px 12px;
+      border-radius: 6px;
       font-size: 13px;
-      color: var(--muted);
+      cursor: pointer;
     }
+    button:active { background: #ef4444; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <span class="badge">LABORATÓRIO INTERATIVO</span>
-      <h1>JJBRAIN</h1>
-      <p>Simulações visuais de física, geometria espacial, proporções arquitetônicas e sistemas complexos.</p>
-    </header>
-
-    <main class="grid">
-      <!-- Card 1 -->
-      <a href="espelho.html" class="card">
-        <div>
-          <div class="card-tag">Ótica & Geometria</div>
-          <h2>Simulador Ótico de Espelho</h2>
-          <p>Cálculo de ângulo de reflexão e inclinação física a partir da distorção vertical aparente.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
-
-      <!-- Card 2 -->
-      <a href="fibonacci.html" class="card">
-        <div>
-          <div class="card-tag">Biomimética & Matemática</div>
-          <h2>Espiral de Fibonacci (137,5°)</h2>
-          <p>Visualização interativa de filotaxia, distribuição de massa contra a gravidade e ângulo áureo.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
-
-      <!-- Card 3 -->
-      <a href="gravidade.html" class="card">
-        <div>
-          <div class="card-tag">Física & Vetores</div>
-          <h2>Simulador de Gravidade e Força Centrífuga</h2>
-          <p>Modelagem vetorial de órbita, atração gravitacional e velocidade tangencial em tempo real.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
-
-      <!-- Card 4 -->
-      <a href="arquitetura.html" class="card">
-        <div>
-          <div class="card-tag">Arquitetura & Espaço</div>
-          <h2>Calculadora de Vãos e Proporções</h2>
-          <p>Projeção espacial em escala, cálculo de diagonal por Pitágoras e proporção áurea de ambientes.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
-    
-
-         <!-- Card 5 -->
-      <article class="card">
-        <a href="predio3d.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">Geolocalização & 3D</div>
-            <h2>Maquete 3D por Coordenadas</h2>
-            <p>Extrusão 3D rotativa 360° a partir de latitude/longitude real com edição de altura e cores.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>                               
-
-        <!-- Card 6 -->
-      <article class="card">
-        <a href="motor.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">Mecânica & Termodinâmica</div>
-            <h2>Simulador de Motor (Ciclo Otto)</h2>
-            <p>Cinemática de pistão, biela, virabrequim, válvulas e combustão em 4 tempos com controle de RPM.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>
-
-      <!-- Card 7 -->
-      <article class="card">
-        <a href="ondas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">Acústica & Frequência</div>
-            <h2>Simulador de Ondas e Interferência</h2>
-            <p>Superposição construtiva e destrutiva de ondas senoidais com ajuste de frequência e fase.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>
-      
- <!-- Card 8 -->
-    <article class="card">
-    <a href="idiomas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; heigh:100%;">
-      <div> 
-        <div class="card-tag">linguística & semântica</div>
-        <h2>Matriz Poliglota</h2>
-        <p>Comparação simultânea de raízes, estruturas e pronúncias em Português,Inglês,Espanhol, Italiano e Francês.</p>
-      </div> 
-      <div class="card-link">Abrir experimento &rarr;</div>
-    </a>
-    </article>
-    </main>
-<footer>
-      Desenvolvido por JJBoldrini • Código aberto no GitHub
-    </footer>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
   </div>
+
+  <div class="painel">
+    <h3>Matriz Poliglota & Semântica</h3>
+    <div class="sub">Selecione um conceito para comparar estruturas, raízes etimológicas e ouvir a pronúncia nativa.</div>
+
+    <select id="seletor" onchange="renderizarMatriz()">
+      <option value="0">Conhecimento / Saber</option>
+      <option value="1">Espaço / Universo</option>
+      <option value="2">Velocidade / Movimento</option>
+      <option value="3">Construir / Arquitetura</option>
+      <option value="4">Luz / Clareza</option>
+    </select>
+
+    <div class="raiz-box" id="raizTexto"></div>
+    <div id="listaIdiomas"></div>
+  </div>
+
+  <script>
+    const banco = [
+      {
+        raiz: "Raiz Indo-Europeia *gnō- / Latim 'cognoscere' & Germânico 'kunnana'",
+        itens: [
+          { lang: "Português", code: "pt-BR", word: "Conhecimento", nota: "Substantivo derivado de cognoscere" },
+          { lang: "Inglês", code: "en-US", word: "Knowledge", nota: "Raiz germânica cnāwan + sufixo -ledge" },
+          { lang: "Espanhol", code: "es-ES", word: "Conocimiento", nota: "Ditongação latina (o → ue/ie)" },
+          { lang: "Italiano", code: "it-IT", word: "Conoscenza", nota: "Evolução direta de cognoscentia" },
+          { lang: "Francês", code: "fr-FR", word: "Connaissance", nota: "Sufixo nominal -ance do latim -antia" }
+        ]
+      },
+      {
+        raiz: "Latim 'spatium' (extensão, intervalo, distância aberta)",
+        itens: [
+          { lang: "Português", code: "pt-BR", word: "Espaço", nota: "Prótese vocálica 'e' antes de 'sp'" },
+          { lang: "Inglês", code: "en-US", word: "Space", nota: "Empréstimo via francês antigo espace" },
+          { lang: "Espanhol", code: "es-ES", word: "Espacio", nota: "Conservação do 'i' semivogal" },
+          { lang: "Italiano", code: "it-IT", word: "Spazio", nota: "Mantém o grupo inicial 'sp' sem 'e'" },
+          { lang: "Francês", code: "fr-FR", word: "Espace", nota: "Vogal final átona 'e'" }
+        ]
+      },
+      {
+        raiz: "Latim 'velocitas' (rapidez) vs. Proto-Germânico *swindaz",
+        itens: [
+          { lang: "Português", code: "pt-BR", word: "Velocidade", nota: "Sufixo -dade (do latim -tatem)" },
+          { lang: "Inglês", code: "en-US", word: "Velocity / Speed", nota: "Dupla raiz: latina (técnica) e germânica" },
+          { lang: "Espanhol", code: "es-ES", word: "Velocidad", nota: "Apócope do 'e' final latino" },
+          { lang: "Italiano", code: "it-IT", word: "Velocità", nota: "Acento grave indica sílaba final tônica" },
+          { lang: "Francês", code: "fr-FR", word: "Vitesse", nota: "Derivado de viste (rápido)" }
+        ]
+      },
+      {
+        raiz: "Latim 'construere' (empilhar junto, estruturar)",
+        itens: [
+          { lang: "Português", code: "pt-BR", word: "Construir", nota: "Verbo da 3ª conjugação (-ir)" },
+          { lang: "Inglês", code: "en-US", word: "Construct / Build", nota: "Latim técnico vs. germânico byldan" },
+          { lang: "Espanhol", code: "es-ES", word: "Construir", nota: "Inserção de 'y' nas formas conjugadas" },
+          { lang: "Italiano", code: "it-IT", word: "Costruire", nota: "Assimilação do 'n' antes de 's'" },
+          { lang: "Francês", code: "fr-FR", word: "Construire", nota: "Infinitivo terminado em -re" }
+        ]
+      },
+      {
+        raiz: "Latim 'lux / lucis' vs. Proto-Germânico *leuhtam (brilho)",
+        itens: [
+          { lang: "Português", code: "pt-BR", word: "Luz", nota: "Evolução fonética de lucem" },
+          { lang: "Inglês", code: "en-US", word: "Light", nota: "Mesma raiz indo-europeia *leuk-" },
+          { lang: "Espanhol", code: "es-ES", word: "Luz", nota: "Pronúncia interdental /θ/ na Espanha" },
+          { lang: "Italiano", code: "it-IT", word: "Luce", nota: "Som suave /tʃ/ no 'c' antes de 'e'" },
+          { lang: "Francês", code: "fr-FR", word: "Lumière", nota: "Derivado do latim luminaria" }
+        ]
+      }
+    ];
+
+    function falar(texto, lang) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(texto);
+        msg.lang = lang;
+        msg.rate = 0.9;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function renderizarMatriz() {
+      const idx = document.getElementById('seletor').value;
+      const grupo = banco[idx];
+      document.getElementById('raizTexto').innerHTML = `<strong>Origem:</strong> ${grupo.raiz}`;
+
+      const container = document.getElementById('listaIdiomas');
+      container.innerHTML = '';
+
+      grupo.itens.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'idioma-card';
+        div.innerHTML = `
+          <div>
+            <div class="idioma-nome">${item.lang}</div>
+            <div class="palavra">${item.word}</div>
+            <div class="estrutura">${item.nota}</div>
+          </div>
+          <button onclick="falar('${item.word.split(' / ')[0]}', '${item.code}')">🔊 Ouvir</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    renderizarMatriz();
+  </script>
 </body>
 </html>
+
