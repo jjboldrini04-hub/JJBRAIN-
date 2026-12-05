@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ondas & Acústica | JJBRAIN</title>
+  <title>Ondas & Acústica Real | JJBRAIN</title>
   <style>
     body {
       margin: 0;
@@ -15,21 +15,51 @@
       align-items: center;
       padding: 20px;
     }
-    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 14px; }
     .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
     .painel {
       background: #0b2920;
       border: 1px solid #1e4d3e;
-      padding: 18px;
+      padding: 16px;
       border-radius: 12px;
       width: 100%;
       max-width: 380px;
       box-sizing: border-box;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    h3 { margin: 0 0 10px 0; color: #fbbf24; }
+    .header-painel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h3 { margin: 0; color: #fbbf24; font-size: 16px; }
+    button {
+      background: #1e4d3e;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.ativo {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
     label { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-top: 8px; }
     input[type="range"] { width: 100%; margin: 4px 0 8px; }
+    .info-batimento {
+      background: #051812;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      border-left: 3px solid #fbbf24;
+    }
     canvas {
       background: #030f0b;
       border-radius: 12px;
@@ -44,23 +74,70 @@
   </div>
 
   <div class="painel">
-    <h3>Interferência de Ondas</h3>
-    <label>Frequência Onda 1 (Azul): <strong id="vF1">3 Hz</strong></label>
-    <input type="range" id="f1" min="1" max="10" step="0.5" value="3">
+    <div class="header-painel">
+      <h3>Acústica & Interferência</h3>
+      <button id="btnAudio" onclick="alternarAudio()">🔊 Ativar Áudio</button>
+    </div>
 
-    <label>Frequência Onda 2 (Vermelha): <strong id="vF2">3.5 Hz</strong></label>
-    <input type="range" id="f2" min="1" max="10" step="0.5" value="3.5">
+    <label>Frequência Onda 1 (Azul): <strong id="vF1">440.0 Hz</strong></label>
+    <input type="range" id="f1" min="200" max="600" step="0.5" value="440">
 
-    <label>Defasagem (Fase): <strong id="vFase">0°</strong></label>
+    <label>Frequência Onda 2 (Vermelha): <strong id="vF2">443.0 Hz</strong></label>
+    <input type="range" id="f2" min="200" max="600" step="0.5" value="443">
+
+    <label>Defasagem Visual (Fase): <strong id="vFase">0°</strong></label>
     <input type="range" id="fase" min="0" max="360" step="15" value="0">
+
+    <div class="info-batimento" id="txtBatimento">
+      Frequência de batimento: <strong>3.0 Hz</strong> (3 pulsações/seg)
+    </div>
   </div>
 
-  <canvas id="ondaCanvas" width="360" height="340"></canvas>
+  <canvas id="ondaCanvas" width="360" height="320"></canvas>
 
   <script>
     const canvas = document.getElementById('ondaCanvas');
     const ctx = canvas.getContext('2d');
+    const btnAudio = document.getElementById('btnAudio');
+
+    let audioCtx = null;
+    let osc1 = null;
+    let osc2 = null;
+    let somAtivo = false;
     let tempo = 0;
+
+    function alternarAudio() {
+      if (!somAtivo) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.12; // Volume seguro e confortável
+        gainNode.connect(audioCtx.destination);
+
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+
+        osc1.frequency.value = parseFloat(document.getElementById('f1').value);
+        osc2.frequency.value = parseFloat(document.getElementById('f2').value);
+
+        osc1.connect(gainNode);
+        osc2.connect(gainNode);
+        osc1.start();
+        osc2.start();
+
+        somAtivo = true;
+        btnAudio.innerText = "🔇 Desativar Áudio";
+        btnAudio.classList.add('ativo');
+      } else {
+        osc1.stop();
+        osc2.stop();
+        audioCtx.close();
+        somAtivo = false;
+        btnAudio.innerText = "🔊 Ativar Áudio";
+        btnAudio.classList.remove('ativo');
+      }
+    }
 
     function animarOndas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -70,22 +147,35 @@
       const faseGraus = parseFloat(document.getElementById('fase').value);
       const faseRad = faseGraus * Math.PI / 180;
 
-      document.getElementById('vF1').innerText = f1 + ' Hz';
-      document.getElementById('vF2').innerText = f2 + ' Hz';
+      document.getElementById('vF1').innerText = f1.toFixed(1) + ' Hz';
+      document.getElementById('vF2').innerText = f2.toFixed(1) + ' Hz';
       document.getElementById('vFase').innerText = faseGraus + '°';
 
-      // Onda 1 (superior)
-      desenharSenoide(70, 26, f1, 0, '#38bdf8', 1.5);
-      // Onda 2 (meio)
-      desenharSenoide(150, 26, f2, faseRad, '#ef4444', 1.5);
+      const batimento = Math.abs(f1 - f2);
+      document.getElementById('txtBatimento').innerHTML =
+        batimento === 0
+          ? `Frequência de batimento: <strong>0.0 Hz</strong> (Ressonância perfeita / Uníssono)`
+          : `Frequência de batimento: <strong>${batimento.toFixed(1)} Hz</strong> (${batimento.toFixed(1)} pulsações/seg)`;
 
-      // Onda Resultante (inferior - soma das duas)
+      if (somAtivo && osc1 && osc2) {
+        osc1.frequency.setTargetAtTime(f1, audioCtx.currentTime, 0.02);
+        osc2.frequency.setTargetAtTime(f2, audioCtx.currentTime, 0.02);
+      }
+
+      // Escala visual proporcional para caber no canvas
+      const freqVisual1 = f1 / 80;
+      const freqVisual2 = f2 / 80;
+
+      desenharSenoide(65, 24, freqVisual1, 0, '#38bdf8', 1.5);
+      desenharSenoide(140, 24, freqVisual2, faseRad, '#ef4444', 1.5);
+
+      // Onda Resultante (Dourada)
       ctx.beginPath();
       for (let x = 0; x < canvas.width; x++) {
         const normX = (x / canvas.width) * Math.PI * 2;
-        const y1 = Math.sin(normX * f1 - tempo);
-        const y2 = Math.sin(normX * f2 - tempo + faseRad);
-        const ySoma = 255 + (y1 + y2) * 28;
+        const y1 = Math.sin(normX * freqVisual1 - tempo);
+        const y2 = Math.sin(normX * freqVisual2 - tempo + faseRad);
+        const ySoma = 240 + (y1 + y2) * 26;
 
         if (x === 0) ctx.moveTo(x, ySoma);
         else ctx.lineTo(x, ySoma);
@@ -94,7 +184,7 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      tempo += 0.06;
+      tempo += 0.08;
       requestAnimationFrame(animarOndas);
     }
 
@@ -115,3 +205,4 @@
   </script>
 </body>
 </html>
+
