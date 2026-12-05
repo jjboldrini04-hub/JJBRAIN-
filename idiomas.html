@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JJBRAIN | Laboratório Visual & Sistemas</title>
+  <style>
+    :root {
+      --bg: #051812;
+      --surface: #0b2920;
+      --surface-hover: #123c30;
+      --border: #1e4d3e;
+      --primary: #ef4444;
+      --accent: #fbbf24;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 32px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 15px;
+      max-width: 600px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .card-link {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">LABORATÓRIO INTERATIVO</span>
+      <h1>JJBRAIN</h1>
+      <p>Simulações visuais de física, geometria espacial, proporções arquitetônicas e sistemas complexos.</p>
+    </header>
+
+    <main class="grid">
+      <!-- Card 1 -->
+      <a href="espelho.html" class="card">
+        <div>
+          <div class="card-tag">Ótica & Geometria</div>
+          <h2>Simulador Ótico de Espelho</h2>
+          <p>Cálculo de ângulo de reflexão e inclinação física a partir da distorção vertical aparente.</p>
+        </div>
+        <div class="card-link">Abrir experimento →</div>
+      </a>
+
+      <!-- Card 2 -->
+      <a href="fibonacci.html" class="card">
+        <div>
+          <div class="card-tag">Biomimética & Matemática</div>
+          <h2>Espiral de Fibonacci (137,5°)</h2>
+          <p>Visualização interativa de filotaxia, distribuição de massa contra a gravidade e ângulo áureo.</p>
+        </div>
+        <div class="card-link">Abrir experimento →</div>
+      </a>
+
+      <!-- Card 3 -->
+      <a href="gravidade.html" class="card">
+        <div>
+          <div class="card-tag">Física & Vetores</div>
+          <h2>Simulador de Gravidade e Força Centrífuga</h2>
+          <p>Modelagem vetorial de órbita, atração gravitacional e velocidade tangencial em tempo real.</p>
+        </div>
+        <div class="card-link">Abrir experimento →</div>
+      </a>
+
+      <!-- Card 4 -->
+      <a href="arquitetura.html" class="card">
+        <div>
+          <div class="card-tag">Arquitetura & Espaço</div>
+          <h2>Calculadora de Vãos e Proporções</h2>
+          <p>Projeção espacial em escala, cálculo de diagonal por Pitágoras e proporção áurea de ambientes.</p>
+        </div>
+        <div class="card-link">Abrir experimento →</div>
+      </a>
+    
+
+         <!-- Card 5 -->
+      <article class="card">
+        <a href="predio3d.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+          <div>
+            <div class="card-tag">Geolocalização & 3D</div>
+            <h2>Maquete 3D por Coordenadas</h2>
+            <p>Extrusão 3D rotativa 360° a partir de latitude/longitude real com edição de altura e cores.</p>
+          </div>
+          <div class="card-link">Abrir experimento →</div>
+        </a>
+      </article>                               
+
+        <!-- Card 6 -->
+      <article class="card">
+        <a href="motor.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+          <div>
+            <div class="card-tag">Mecânica & Termodinâmica</div>
+            <h2>Simulador de Motor (Ciclo Otto)</h2>
+            <p>Cinemática de pistão, biela, virabrequim, válvulas e combustão em 4 tempos com controle de RPM.</p>
+          </div>
+          <div class="card-link">Abrir experimento →</div>
+        </a>
+      </article>
+
+      <!-- Card 7 -->
+      <article class="card">
+        <a href="ondas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+          <div>
+            <div class="card-tag">Acústica & Frequência</div>
+            <h2>Simulador de Ondas e Interferência</h2>
+            <p>Superposição construtiva e destrutiva de ondas senoidais com ajuste de frequência e fase.</p>
+          </div>
+          <div class="card-link">Abrir experimento →</div>
+        </a>
+      </article>
+      
+ <!-- Card 8 -->
+    <article class="card">
+    <a href="idiomas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; heigh:100%;">
+      <div> 
+        <div class="card-tag">linguística & semântica</div>
+        <h2>Matriz Poliglota</h2>
+        <p>Comparação simultânea de raízes, estruturas e pronúncias em Português,Inglês,Espanhol, Italiano e Francês.</p>
+      </div> 
+      <div class="card-link">Abrir experimento &rarr;</div>
+    </a>
+    </article>
+    </main>
+<footer>
+      Desenvolvido por JJBoldrini • Código aberto no GitHub
+    </footer>
+  </div>
+</body>
+</html>
