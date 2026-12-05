@@ -1,13 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gravidade & Força Centrífuga | JJBRAIN</title>
+  <title>Gravidade, Vetores & Órbitas | JJBRAIN</title>
   <style>
     body {
       margin: 0;
-      background: #0f172a;
+      background: #051812;
       color: #f8fafc;
       font-family: system-ui, sans-serif;
       display: flex;
@@ -15,36 +16,48 @@
       align-items: center;
       padding: 20px;
     }
-    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 16px; }
-    .nav-topo a { color: #38bdf8; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 14px; }
+    .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
     .painel {
-      background: #1e293b;
-      padding: 18px;
+      background: #0b2920;
+      border: 1px solid #1e4d3e;
+      padding: 16px;
       border-radius: 12px;
       width: 100%;
       max-width: 380px;
       box-sizing: border-box;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      margin-bottom: 14px;
     }
-    h3 { margin: 0 0 12px 0; color: #38bdf8; }
-    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 10px; }
-    input[type="range"] { width: 100%; margin: 6px 0 12px; }
+    h3 { margin: 0 0 8px 0; color: #fbbf24; font-size: 16px; }
+    label { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-top: 8px; }
+    input[type="range"] { width: 100%; margin: 4px 0 10px; }
+    .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     button {
-      background: #0284c7;
-      color: white;
-      border: none;
-      padding: 10px;
-      border-radius: 8px;
+      background: #1e4d3e;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
-      width: 100%;
+    }
+    button.secundario { border-color: #ef4444; color: #fca5a5; }
+    .legenda {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #1e4d3e;
     }
     canvas {
-      background: #020617;
+      background: #030f0b;
       border-radius: 12px;
-      border: 1px solid #334155;
+      border: 1px solid #1e4d3e;
       max-width: 100%;
+      touch-action: manipulation;
     }
   </style>
 </head>
@@ -54,14 +67,23 @@
   </div>
 
   <div class="painel">
-    <h3>Gravidade vs. Força Centrífuga</h3>
-    <label>Atração Gravitacional: <strong id="valG">0.35</strong></label>
-    <input type="range" id="gravidade" min="0.05" max="1.0" step="0.05" value="0.35">
+    <h3>Gravidade & Vetores Orbitais</h3>
+    <label>Massa Central (Gravidade): <strong id="valG">0.35</strong></label>
+    <input type="range" id="gravidade" min="0.10" max="1.0" step="0.05" value="0.35">
 
-    <label>Velocidade Tangencial (Rotação): <strong id="valV">2.6</strong></label>
-    <input type="range" id="velocidade" min="0" max="5.0" step="0.1" value="2.6">
+    <label>Velocidade Tangencial: <strong id="valV">2.6</strong></label>
+    <input type="range" id="velocidade" min="0.5" max="4.5" step="0.1" value="2.6">
 
-    <button onclick="reiniciar()">Lançar Novo Corpo em Órbita</button>
+    <div class="botoes">
+      <button onclick="adicionarCorpo(cx, cy - 100)">+ Lançar Satélite</button>
+      <button class="secundario" onclick="limparTudo()">Limpar Órbitas</button>
+    </div>
+
+    <div class="legenda">
+      <span>🟢 Vetor Velocidade</span>
+      <span>🔴 Força Gravitacional</span>
+      <span>👆 Toque na tela para lançar</span>
+    </div>
   </div>
 
   <canvas id="tela" width="360" height="360"></canvas>
@@ -74,14 +96,35 @@
 
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
-    let rastro = [];
-    let corpo = {};
+    const cores = ['#38bdf8', '#a855f7', '#fbbf24', '#34d399', '#f472b6'];
+    let corpos = [];
 
-    function reiniciar() {
+    function adicionarCorpo(x, y) {
       const v = parseFloat(inputV.value);
-      corpo = { x: cx, y: cy - 100, vx: v, vy: 0 };
-      rastro = [];
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      // Velocidade perpendicular ao raio (tangente à órbita)
+      const vx = (-dy / dist) * v;
+      const vy = (dx / dist) * v;
+      const cor = cores[corpos.length % cores.length];
+
+      corpos.push({ x, y, vx, vy, rastro: [], cor });
     }
+
+    function limparTudo() {
+      corpos = [];
+      adicionarCorpo(cx, cy - 100);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      if (Math.hypot(x - cx, y - cy) > 22) adicionarCorpo(x, y);
+    });
 
     inputG.addEventListener('input', () => {
       document.getElementById('valG').innerText = parseFloat(inputG.value).toFixed(2);
@@ -89,55 +132,85 @@
 
     inputV.addEventListener('input', () => {
       document.getElementById('valV').innerText = parseFloat(inputV.value).toFixed(1);
-      reiniciar();
     });
+
+    function desenharSeta(x1, y1, x2, y2, cor) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 5 * Math.cos(ang - 0.5), y2 - 5 * Math.sin(ang - 0.5));
+      ctx.lineTo(x2 - 5 * Math.cos(ang + 0.5), y2 - 5 * Math.sin(ang + 0.5));
+      ctx.closePath();
+      ctx.fillStyle = cor;
+      ctx.fill();
+    }
 
     function atualizar() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Núcleo central (massa)
+      // Núcleo gravitacional
       ctx.beginPath();
       ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-      ctx.fillStyle = '#f59e0b';
+      ctx.fillStyle = '#fbbf24';
       ctx.fill();
 
-      // Cálculo vetorial da gravidade
-      const dx = cx - corpo.x;
-      const dy = cy - corpo.y;
-      const dist = Math.hypot(dx, dy);
       const G = parseFloat(inputG.value) * 1000;
 
-      if (dist > 16) {
+      for (let i = corpos.length - 1; i >= 0; i--) {
+        const c = corpos[i];
+        const dx = cx - c.x;
+        const dy = cy - c.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= 16 || dist > 600) {
+          corpos.splice(i, 1);
+          continue;
+        }
+
         const forca = G / (dist * dist);
-        corpo.vx += (dx / dist) * forca;
-        corpo.vy += (dy / dist) * forca;
-        corpo.x += corpo.vx;
-        corpo.y += corpo.vy;
+        const ax = (dx / dist) * forca;
+        const ay = (dy / dist) * forca;
 
-        rastro.push({ x: corpo.x, y: corpo.y });
-        if (rastro.length > 180) rastro.shift();
+        c.vx += ax;
+        c.vy += ay;
+        c.x += c.vx;
+        c.y += c.vy;
+
+        c.rastro.push({ x: c.x, y: c.y });
+        if (c.rastro.length > 140) c.rastro.shift();
+
+        // Rastro
+        ctx.beginPath();
+        for (let j = 0; j < c.rastro.length; j++) {
+          if (j === 0) ctx.moveTo(c.rastro[j].x, c.rastro[j].y);
+          else ctx.lineTo(c.rastro[j].x, c.rastro[j].y);
+        }
+        ctx.strokeStyle = c.cor + '66';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Planeta/Satélite
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = c.cor;
+        ctx.fill();
+
+        // Vetor Velocidade (Verde) e Vetor Gravidade (Vermelho)
+        desenharSeta(c.x, c.y, c.x + c.vx * 8, c.y + c.vy * 8, '#34d399');
+        desenharSeta(c.x, c.y, c.x + ax * 450, c.y + ay * 450, '#ef4444');
       }
-
-      // Desenhar rastro da trajetória
-      ctx.beginPath();
-      for (let i = 0; i < rastro.length; i++) {
-        if (i === 0) ctx.moveTo(rastro[i].x, rastro[i].y);
-        else ctx.lineTo(rastro[i].x, rastro[i].y);
-      }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Desenhar corpo em movimento
-      ctx.beginPath();
-      ctx.arc(corpo.x, corpo.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fill();
 
       requestAnimationFrame(atualizar);
     }
 
-    reiniciar();
+    adicionarCorpo(cx, cy - 100);
     atualizar();
   </script>
 </body>
