@@ -25,10 +25,11 @@
       width: 100%;
       max-width: 440px;
       box-sizing: border-box;
+      margin-bottom: 14px;
     }
-    h3 { margin: 0 0 6px 0; color: #fbbf24; font-size: 18px; }
-    .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
-    select {
+    h3 { margin: 0 0 6px 0; color: #fbbf24; font-size: 17px; }
+    .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
+    input[type="text"], select {
       width: 100%;
       background: #051812;
       color: #fff;
@@ -36,7 +37,13 @@
       border-radius: 8px;
       padding: 10px;
       font-size: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+    .grid-fala {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
     }
     .raiz-box {
       background: #051812;
@@ -63,13 +70,14 @@
     button {
       background: #1e4d3e;
       color: #fff;
-      border: 1px solid #1e4d3e;
-      padding: 8px 12px;
-      border-radius: 6px;
+      border: 1px solid #38bdf8;
+      padding: 8px 14px;
+      border-radius: 8px;
       font-size: 13px;
+      font-weight: bold;
       cursor: pointer;
     }
-    button:active { background: #ef4444; }
+    button:active { background: #ef4444; border-color: #ef4444; }
   </style>
 </head>
 <body>
@@ -77,9 +85,27 @@
     <a href="index.html">← Voltar ao JJBRAIN</a>
   </div>
 
+  <!-- Bloco Novo: Laboratório de Pronúncia Livre -->
   <div class="painel">
-    <h3>Matriz Poliglota & Semântica</h3>
-    <div class="sub">Selecione um conceito para comparar estruturas, raízes etimológicas e ouvir a pronúncia nativa.</div>
+    <h3>Sintetizador de Pronúncia Livre</h3>
+    <div class="sub">Digite qualquer palavra ou frase para ouvir a fonética nativa.</div>
+    <input type="text" id="textoLivre" placeholder="Digite aqui (ex: Architecture, Conocimiento, Lumière)...">
+    <div class="grid-fala">
+      <select id="idiomaLivre" style="margin-bottom: 0;">
+        <option value="en-US">Inglês (en-US)</option>
+        <option value="es-ES">Espanhol (es-ES)</option>
+        <option value="it-IT">Italiano (it-IT)</option>
+        <option value="fr-FR">Francês (fr-FR)</option>
+        <option value="pt-BR">Português (pt-BR)</option>
+      </select>
+      <button onclick="falarLivre()">🔊 Pronunciar</button>
+    </div>
+  </div>
+
+  <!-- Bloco Original: Comparação Etimológica -->
+  <div class="painel">
+    <h3>Matriz Etimológica Comparada</h3>
+    <div class="sub">Compare raízes e estruturas simultaneamente nos 5 idiomas.</div>
 
     <select id="seletor" onchange="renderizarMatriz()">
       <option value="0">Conhecimento / Saber</option>
@@ -157,6 +183,13 @@
       }
     }
 
+    function falarLivre() {
+      const texto = document.getElementById('textoLivre').value.trim();
+      const idioma = document.getElementById('idiomaLivre').value;
+      if (!texto) return;
+      falar(texto, idioma);
+    }
+
     function renderizarMatriz() {
       const idx = document.getElementById('seletor').value;
       const grupo = banco[idx];
@@ -184,4 +217,5 @@
   </script>
 </body>
 </html>
+
 
