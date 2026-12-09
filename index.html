@@ -11,6 +11,8 @@
       --surface-hover: #123c30;
       --border: #1e4d3e;
       --primary: #ef4444;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
       --accent: #fbbf24;
       --text: #f8fafc;
       --muted: #cbd5e1;
@@ -40,7 +42,7 @@
     .badge {
       display: inline-block;
       background: rgba(56, 189, 248, 0.12);
-      color: var(--primary);
+      color: var(--cyan);
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -52,7 +54,7 @@
     h1 {
       font-size: 2rem;
       letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      background: linear-gradient(90deg, var(--cyan), var(--indigo));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -78,7 +80,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
       text-decoration: none;
       color: inherit;
     }
@@ -127,6 +129,15 @@
       font-size: 13px;
       color: var(--muted);
     }
+
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -137,113 +148,93 @@
       <p>Simulações visuais de física, geometria espacial, proporções arquitetônicas e sistemas complexos.</p>
     </header>
 
-    <main class="grid">
-      <!-- Card 1 -->
-      <a href="espelho.html" class="card">
-        <div>
-          <div class="card-tag">Ótica & Geometria</div>
-          <h2>Simulador Ótico de Espelho</h2>
-          <p>Cálculo de ângulo de reflexão e inclinação física a partir da distorção vertical aparente.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+    <!-- Os cards serão inseridos aqui automaticamente pelo JavaScript -->
+    <main class="grid" id="gridExperimentos"></main>
 
-      <!-- Card 2 -->
-      <a href="fibonacci.html" class="card">
-        <div>
-          <div class="card-tag">Biomimética & Matemática</div>
-          <h2>Espiral de Fibonacci (137,5°)</h2>
-          <p>Visualização interativa de filotaxia, distribuição de massa contra a gravidade e ângulo áureo.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+    <footer>
+      Desenvolvido por JJBoldrini • <a href="https://github.com" target="_blank" rel="noopener">Código aberto no GitHub</a>
+    </footer>
+  </div>
 
-      <!-- Card 3 -->
-      <a href="gravidade.html" class="card">
-        <div>
-          <div class="card-tag">Física & Vetores</div>
-          <h2>Simulador de Gravidade e Força Centrífuga</h2>
-          <p>Modelagem vetorial de órbita, atração gravitacional e velocidade tangencial em tempo real.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
+  <script>
+    // 1. Banco de dados local com seus experimentos
+    const experimentos = [
+      {
+        arquivo: "espelho.html",
+        categoria: "Ótica & Geometria",
+        titulo: "Simulador Ótico de Espelho",
+        descricao: "Cálculo de ângulo de reflexão e inclinação física a partir da distorção vertical aparente."
+      },
+      {
+        arquivo: "fibonacci.html",
+        categoria: "Biomimética & Matemática",
+        titulo: "Espiral de Fibonacci (137,5°)",
+        descricao: "Visualização interativa de filotaxia, distribuição de massa contra a gravidade e ângulo áureo."
+      },
+      {
+        arquivo: "gravidade.html",
+        categoria: "Física & Vetores",
+        titulo: "Simulador de Gravidade e Força Centrífuga",
+        descricao: "Modelagem vetorial de órbita, atração gravitacional e velocidade tangencial em tempo real."
+      },
+      {
+        arquivo: "arquitetura.html",
+        categoria: "Arquitetura & Espaço",
+        titulo: "Calculadora de Vãos e Proporções",
+        descricao: "Projeção espacial em escala, cálculo de diagonal por Pitágoras e proporção áurea de ambientes."
+      },
+      {
+        arquivo: "predio3d.html",
+        categoria: "Geolocalização & 3D",
+        titulo: "Maquete 3D por Coordenadas",
+        descricao: "Extrusão 3D rotativa 360° a partir de latitude/longitude real com edição de altura e cores."
+      },
+      {
+        arquivo: "motor.html",
+        categoria: "Mecânica & Termodinâmica",
+        titulo: "Simulador de Motor (Ciclo Otto)",
+        descricao: "Cinemática de pistão, biela, virabrequim, válvulas e combustão em 4 tempos com controle de RPM."
+      },
+      {
+        arquivo: "ondas.html",
+        categoria: "Acústica & Frequência",
+        titulo: "Simulador de Ondas e Interferência",
+        descricao: "Superposição construtiva e destrutiva de ondas senoidais com ajuste de frequência e fase."
+      },
+      {
+        arquivo: "idiomas.html",
+        categoria: "Linguística & Semântica",
+        titulo: "Matriz Poliglota",
+        descricao: "Comparação simultânea de raízes, estruturas e pronúncias em Português, Inglês, Espanhol, Italiano e Francês."
+      },
+      {
+        arquivo: "clima.html",
+        categoria: "APIs & Dados ao Vivo",
+        titulo: "Estação Atmosférica",
+        descricao: "Leitura em tempo real de temperatura, pressão barométrica, umidade e vetores de vento via API."
+      }
+    ];
 
-      <!-- Card 4 -->
-      <a href="arquitetura.html" class="card">
-        <div>
-          <div class="card-tag">Arquitetura & Espaço</div>
-          <h2>Calculadora de Vãos e Proporções</h2>
-          <p>Projeção espacial em escala, cálculo de diagonal por Pitágoras e proporção áurea de ambientes.</p>
-        </div>
-        <div class="card-link">Abrir experimento →</div>
-      </a>
-    
+    // 2. Função que desenha os cards na tela
+    const grid = document.getElementById("gridExperimentos");
 
-         <!-- Card 5 -->
-      <article class="card">
-        <a href="predio3d.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+    function renderizarCards(lista) {
+      grid.innerHTML = lista.map(item => `
+        <a href="${item.arquivo}" class="card">
           <div>
-            <div class="card-tag">Geolocalização & 3D</div>
-            <h2>Maquete 3D por Coordenadas</h2>
-            <p>Extrusão 3D rotativa 360° a partir de latitude/longitude real com edição de altura e cores.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>                               
-
-        <!-- Card 6 -->
-      <article class="card">
-        <a href="motor.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">Mecânica & Termodinâmica</div>
-            <h2>Simulador de Motor (Ciclo Otto)</h2>
-            <p>Cinemática de pistão, biela, virabrequim, válvulas e combustão em 4 tempos com controle de RPM.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>
-
-      <!-- Card 7 -->
-      <article class="card">
-        <a href="ondas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">Acústica & Frequência</div>
-            <h2>Simulador de Ondas e Interferência</h2>
-            <p>Superposição construtiva e destrutiva de ondas senoidais com ajuste de frequência e fase.</p>
-          </div>
-          <div class="card-link">Abrir experimento →</div>
-        </a>
-      </article>
-      
- <!-- Card 8 -->
-    <article class="card">
-    <a href="idiomas.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; heigh:100%;">
-      <div> 
-        <div class="card-tag">linguística & Semântica</div>
-        <h2>Matriz Poliglota</h2>
-        <p>Comparação simultânea de raízes, estruturas e pronúncias em Português,Inglês,Espanhol, Italiano e Francês.</p>
-      </div> 
-      <div class="card-link">Abrir experimento &rarr;</div>
-    </a>
-    </article> 
-
-          <!-- Card 9 -->
-      <article class="card">
-        <a href="clima.html" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-          <div>
-            <div class="card-tag">APIs & Dados ao Vivo</div>
-            <h2>Estação Atmosférica</h2>
-            <p>Leitura em tempo real de temperatura, pressão barométrica, umidade e vetores de vento via API.</p>
+            <div class="card-tag">${item.categoria}</div>
+            <h2>${item.titulo}</h2>
+            <p>${item.descricao}</p>
           </div>
           <div class="card-link">Abrir experimento &rarr;</div>
         </a>
-      </article>
+      `).join("");
+    }
 
-    </main>
-<footer>
-      Desenvolvido por JJBoldrini • Código aberto no GitHub
-    </footer>
-  </div>
+    // Executa assim que a página carrega
+    renderizarCards(experimentos);
+  </script>
 </body>
 </html>
+
 
