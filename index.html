@@ -36,45 +36,10 @@
     header {
       padding: 32px 0 24px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 28px; 
-      .busca-container {
-  margin-top: 20px;
-}
+      margin-bottom: 28px;
+    }
 
-.busca-input {
-  width: 100%;
-  max-width: 420px;
-  padding: 12px 16px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.busca-input::placeholder {
-  color: var(--muted);
-  opacity: 0.7;
-}
-
-.busca-input:focus {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
-}
-
-.sem-resultados {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-}
- 
-      .badge {
+    .badge {
       display: inline-block;
       background: rgba(56, 189, 248, 0.12);
       color: var(--cyan);
@@ -99,6 +64,33 @@
       margin-top: 8px;
       font-size: 15px;
       max-width: 600px;
+    }
+
+    .busca-container {
+      margin-top: 20px;
+    }
+
+    .busca-input {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .busca-input::placeholder {
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    .busca-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
 
     .grid {
@@ -156,6 +148,16 @@
       gap: 6px;
     }
 
+    .sem-resultados {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
     footer {
       margin-top: 48px;
       padding-top: 20px;
@@ -181,6 +183,16 @@
       <span class="badge">LABORATÓRIO INTERATIVO</span>
       <h1>JJBRAIN</h1>
       <p>Simulações visuais de física, geometria espacial, proporções arquitetônicas e sistemas complexos.</p>
+
+      <div class="busca-container">
+        <input 
+          type="search" 
+          id="campoBusca" 
+          class="busca-input" 
+          placeholder="Buscar experimento (ex: motor, 3D, ótica, API)..."
+          autocomplete="off"
+        >
+      </div>
     </header>
 
     <!-- Os cards serão inseridos aqui automaticamente pelo JavaScript -->
@@ -250,10 +262,21 @@
       }
     ];
 
-    // 2. Função que desenha os cards na tela
+    // 2. Elementos da página
     const grid = document.getElementById("gridExperimentos");
+    const campoBusca = document.getElementById("campoBusca");
 
+    // 3. Função que desenha os cards na tela
     function renderizarCards(lista) {
+      if (lista.length === 0) {
+        grid.innerHTML = `
+          <div class="sem-resultados">
+            Nenhum experimento encontrado para "<strong>${campoBusca.value}</strong>".
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = lista.map(item => `
         <a href="${item.arquivo}" class="card">
           <div>
@@ -266,10 +289,24 @@
       `).join("");
     }
 
-    // Executa assim que a página carrega
+    // 4. Evento de digitação na barra de busca
+    campoBusca.addEventListener("input", (evento) => {
+      const termo = evento.target.value.toLowerCase().trim();
+
+      const filtrados = experimentos.filter(item => 
+        item.titulo.toLowerCase().includes(termo) ||
+        item.categoria.toLowerCase().includes(termo) ||
+        item.descricao.toLowerCase().includes(termo)
+      );
+
+      renderizarCards(filtrados);
+    });
+
+    // 5. Executa assim que a página carrega
     renderizarCards(experimentos);
   </script>
 </body>
 </html>
+
 
 
