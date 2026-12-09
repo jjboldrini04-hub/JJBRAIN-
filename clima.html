@@ -113,16 +113,23 @@
   </div> 
   
   <script>
-    async function carregarClima(lat, lon, nomeExibicao) {
-      document.getElementById('localNome').innerText = `Atualizando ${nomeExibicao}...`;
-      const baseClima = 'https://' + 'https://open-meteo.com';
-      const url = `${baseClima}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
-
-      try {
+async function carregarClima(lat, lon, nomeExibicao) {
+    document.getElementById('localNome').innerText = `Atualizando ${nomeExibicao}...`;
+    
+    // Endpoint oficial da API de clima
+    const baseClima = 'https://open-meteo.com';
+    const url = `${baseClima}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
+    
+    try {
         const resposta = await fetch(url);
+        
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+        
         const dados = await resposta.json();
         const atual = dados.current;
-
+        
         document.getElementById('localNome').innerText = `📍 ${nomeExibicao}`;
         document.getElementById('temp').innerText = `${atual.temperature_2m.toFixed(1)} °C`;
         document.getElementById('sensacao').innerText = `Sensação: ${atual.apparent_temperature.toFixed(1)} °C`;
@@ -130,39 +137,48 @@
         document.getElementById('direcao').innerText = `Direção: ${atual.wind_direction_10m}°`;
         document.getElementById('pressao').innerText = `${Math.round(atual.pressure_msl)} hPa`;
         document.getElementById('umidade').innerText = `${atual.relative_humidity_2m} %`;
-      } catch (erro) {
+    } catch (erro) {
+        console.error(erro);
         document.getElementById('localNome').innerText = "Erro ao conectar com a API meteorológica.";
-      }
     }
+}
 
-    async function buscarCidade() {
-      const termo = document.getElementById('cidadeInput').value.trim();
-      if (!termo) return;
-
-      document.getElementById('localNome').innerText = `Buscando coordenadas de "${termo}"...`;
-      const baseGeo = 'https://' + 'https://open-meteo.com';
-      const geoUrl = `${baseGeo}?name=${encodeURIComponent(termo)}&count=1&language=pt&format=json`;
-
-      try {
+async function buscarCidade() {
+    const termo = document.getElementById('cidadeInput').value.trim();
+    if (!termo) return;
+    
+    document.getElementById('localNome').innerText = `Buscando coordenadas de "${termo}"...`;
+    
+    // Endpoint oficial da API de geocodificação
+    const baseGeo = 'https://open-meteo.com';
+    const geoUrl = `${baseGeo}?name=${encodeURIComponent(termo)}&count=1&language=pt&format=json`;
+    
+    try {
         const res = await fetch(geoUrl);
-        const geo = await res.json();
-
-        if (!geo.results || geo.results.length === 0) {
-          document.getElementById('localNome').innerText = "Cidade não encontrada.";
-          return;
+        
+        if (!res.ok) {
+            throw new Error(`Erro HTTP: ${res.status}`);
         }
-
+        
+        const geo = await res.json();
+        
+        if (!geo.results || geo.results.length === 0) {
+            document.getElementById('localNome').innerText = "Cidade não encontrada.";
+            return;
+        }
+        
         const local = geo.results[0];
         const titulo = `${local.name}, ${local.admin1 || local.country}`;
         carregarClima(local.latitude, local.longitude, titulo);
-      } catch (e) {
+    } catch (e) {
+        console.error(e);
         document.getElementById('localNome').innerText = "Falha na busca geográfica.";
-      }
     }
+}
 
-    carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
-  </script>
-
+// Inicia carregando Tramandaí, RS
+carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
+</script> 
   
 </body>
 </html>
