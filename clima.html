@@ -9,50 +9,53 @@
       margin: 0;
       background: #051812;
       color: #f8fafc;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 20px;
     }
-    .nav-topo { width: 100%; max-width: 420px; margin-bottom: 14px; }
+    .nav-topo { width: 100%; max-width: 440px; margin-bottom: 14px; }
     .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
     .painel {
       background: #0b2920;
       border: 1px solid #1e4d3e;
-      padding: 18px;
-      border-radius: 12px;
+      padding: 20px;
+      border-radius: 14px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       box-sizing: border-box;
     }
     h3 { margin: 0 0 6px 0; color: #fbbf24; font-size: 18px; }
     .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
-    .busca-box { display: flex; gap: 8px; margin-bottom: 14px; }
+    .busca-box { display: flex; gap: 8px; margin-bottom: 16px; }
     input {
       flex: 1;
       background: #051812;
       border: 1px solid #38bdf8;
       color: #fff;
-      padding: 10px;
+      padding: 10px 12px;
       border-radius: 8px;
       font-size: 14px;
       min-width: 0;
+      outline: none;
     }
     button {
       background: #ef4444;
       color: #fff;
       border: none;
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
+      transition: opacity 0.2s;
     }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .cidade-titulo {
       font-size: 15px;
       font-weight: bold;
       color: #38bdf8;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       padding-bottom: 8px;
       border-bottom: 1px solid #1e4d3e;
     }
@@ -64,12 +67,31 @@
     .dado-card {
       background: #051812;
       border: 1px solid #1e4d3e;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .dado-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .dado-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
     .dado-valor { font-size: 20px; font-weight: bold; color: #f8fafc; margin-top: 4px; }
     .dado-extra { font-size: 11px; color: #fbbf24; margin-top: 2px; }
+
+    /* Estilos da Bússola SVG */
+    .vento-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bussola {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    #agulhaVento {
+      transform-origin: 25px 25px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -79,11 +101,11 @@
 
   <div class="painel">
     <h3>Estação Atmosférica ao Vivo</h3>
-    <div class="sub">Consumo de API externa via fetch() e async/await em tempo real.</div>
+    <div class="sub">Consumo de API externa via fetch() e async/await com telemetria vetorial.</div>
 
     <div class="busca-box">
       <input type="text" id="cidadeInput" placeholder="Buscar cidade (ex: Porto Alegre, Tokyo)...">
-      <button onclick="buscarCidade()">Buscar</button>
+      <button id="btnBuscar">Buscar</button>
     </div>
 
     <div class="cidade-titulo" id="localNome">Carregando Tramandaí, RS...</div>
@@ -94,92 +116,122 @@
         <div class="dado-valor" id="temp">-- °C</div>
         <div class="dado-extra" id="sensacao">Sensação: -- °C</div>
       </div>
+
       <div class="dado-card">
-        <div class="dado-label">Vento</div>
-        <div class="dado-valor" id="vento">-- km/h</div>
+        <div class="vento-topo">
+          <div>
+            <div class="dado-label">Vento</div>
+            <div class="dado-valor" id="vento">-- km/h</div>
+          </div>
+          <!-- Bússola Vetorial SVG -->
+          <svg class="bussola" viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="22" fill="none" stroke="#1e4d3e" stroke-width="2"/>
+            <text x="25" y="9" text-anchor="middle" fill="#ef4444" font-size="7" font-weight="bold">N</text>
+            <text x="25" y="46" text-anchor="middle" fill="#64748b" font-size="6">S</text>
+            <text x="43" y="27" text-anchor="middle" fill="#64748b" font-size="6">L</text>
+            <text x="7" y="27" text-anchor="middle" fill="#64748b" font-size="6">O</text>
+            <!-- Agulha que gira via JavaScript -->
+            <g id="agulhaVento">
+              <polygon points="25,11 29,25 25,22 21,25" fill="#38bdf8"/>
+              <polygon points="25,39 29,25 25,28 21,25" fill="#475569"/>
+              <circle cx="25" cy="25" r="2.5" fill="#fbbf24"/>
+            </g>
+          </svg>
+        </div>
         <div class="dado-extra" id="direcao">Direção: --°</div>
       </div>
+
       <div class="dado-card">
         <div class="dado-label">Pressão Ar</div>
         <div class="dado-valor" id="pressao">-- hPa</div>
         <div class="dado-extra">Nível do mar</div>
       </div>
+
       <div class="dado-card">
         <div class="dado-label">Umidade</div>
         <div class="dado-valor" id="umidade">-- %</div>
         <div class="dado-extra">Relativa do ar</div>
       </div>
     </div>
-  </div> 
-  
+  </div>
+
   <script>
-async function carregarClima(lat, lon, nomeExibicao) {
-    document.getElementById('localNome').innerText = `Atualizando ${nomeExibicao}...`;
-    
-    // Endpoint oficial da API de clima
-    const baseClima = 'https://open-meteo.com';
-    const url = `${baseClima}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
-    
-    try {
+    const inputCidade = document.getElementById('cidadeInput');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const localNome = document.getElementById('localNome');
+    const agulhaVento = document.getElementById('agulhaVento');
+
+    function obterPontoCardeal(graus) {
+      const direcoes = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+      const indice = Math.round(graus / 45) % 8;
+      return direcoes[indice];
+    }
+
+    async function carregarClima(lat, lon, nomeExibicao) {
+      localNome.innerText = `Atualizando ${nomeExibicao}...`;
+      const url = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
+
+      try {
         const resposta = await fetch(url);
-        
-        if (!resposta.ok) {
-            throw new Error(`Erro HTTP: ${resposta.status}`);
-        }
-        
+        if (!resposta.ok) throw new Error('Falha na API de clima');
+
         const dados = await resposta.json();
         const atual = dados.current;
-        
-        document.getElementById('localNome').innerText = `📍 ${nomeExibicao}`;
+        const graus = atual.wind_direction_10m;
+        const cardeal = obterPontoCardeal(graus);
+
+        localNome.innerText = `📍 ${nomeExibicao}`;
         document.getElementById('temp').innerText = `${atual.temperature_2m.toFixed(1)} °C`;
         document.getElementById('sensacao').innerText = `Sensação: ${atual.apparent_temperature.toFixed(1)} °C`;
         document.getElementById('vento').innerText = `${atual.wind_speed_10m.toFixed(1)} km/h`;
-        document.getElementById('direcao').innerText = `Direção: ${atual.wind_direction_10m}°`;
+        document.getElementById('direcao').innerText = `Direção: ${graus}° (${cardeal})`;
         document.getElementById('pressao').innerText = `${Math.round(atual.pressure_msl)} hPa`;
         document.getElementById('umidade').innerText = `${atual.relative_humidity_2m} %`;
-    } catch (erro) {
-        console.error(erro);
-        document.getElementById('localNome').innerText = "Erro ao conectar com a API meteorológica.";
-    }
-}
 
-async function buscarCidade() {
-    const termo = document.getElementById('cidadeInput').value.trim();
-    if (!termo) return;
-    
-    document.getElementById('localNome').innerText = `Buscando coordenadas de "${termo}"...`;
-    
-    // Endpoint oficial da API de geocodificação
-    const baseGeo = 'https://open-meteo.com';
-    const geoUrl = `${baseGeo}?name=${encodeURIComponent(termo)}&count=1&language=pt&format=json`;
-    
-    try {
+        // Gira a agulha SVG suavemente para o ângulo real do vento
+        agulhaVento.style.transform = `rotate(${graus}deg)`;
+      } catch (erro) {
+        localNome.innerText = "Erro ao conectar com a API meteorológica.";
+        console.error(erro);
+      }
+    }
+
+    async function buscarCidade() {
+      const termo = inputCidade.value.trim();
+      if (!termo) return;
+
+      btnBuscar.disabled = true;
+      localNome.innerText = `Buscando coordenadas de "${termo}"...`;
+      const geoUrl = `https://open-meteo.com{encodeURIComponent(termo)}&count=1&language=pt&format=json`;
+
+      try {
         const res = await fetch(geoUrl);
-        
-        if (!res.ok) {
-            throw new Error(`Erro HTTP: ${res.status}`);
-        }
-        
         const geo = await res.json();
-        
+
         if (!geo.results || geo.results.length === 0) {
-            document.getElementById('localNome').innerText = "Cidade não encontrada.";
-            return;
+          localNome.innerText = "Cidade não encontrada.";
+          return;
         }
-        
+
         const local = geo.results[0];
         const titulo = `${local.name}, ${local.admin1 || local.country}`;
-        carregarClima(local.latitude, local.longitude, titulo);
-    } catch (e) {
-        console.error(e);
-        document.getElementById('localNome').innerText = "Falha na busca geográfica.";
+        await carregarClima(local.latitude, local.longitude, titulo);
+      } catch (e) {
+        localNome.innerText = "Falha na busca geográfica.";
+      } finally {
+        btnBuscar.disabled = false;
+      }
     }
-}
 
-// Inicia carregando Tramandaí, RS
-carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
-</script> 
-  
+    btnBuscar.addEventListener('click', buscarCidade);
+    inputCidade.addEventListener('keypress', (evento) => {
+      if (evento.key === 'Enter') buscarCidade();
+    });
+
+    // Inicia com Tramandaí, RS
+    carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
+  </script>
 </body>
 </html>
+
 
