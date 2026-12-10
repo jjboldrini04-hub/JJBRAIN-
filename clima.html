@@ -164,7 +164,7 @@
     </div>
   </div>
 
-  <script>
+<script>
     const inputCidade = document.getElementById('cidadeInput');
     const btnBuscar = document.getElementById('btnBuscar');
     const localNome = document.getElementById('localNome');
@@ -176,54 +176,14 @@
       return direcoes[indice];
     }
 
-  async function buscarClimaPorNome(cidade) {
-  localNome.innerText = `Atualizando ${cidade}...`;
-  // A API wttr.in aceita o nome da cidade direto na URL e retorna JSON (?format=j1)
-  const url = `https://wttr.in{encodeURIComponent(cidade)}?format=j1&lang=pt`;
+    async function carregarClima(lat, lon, nomeExibicao) {
+      localNome.innerText = `Atualizando ${nomeExibicao}...`;
 
-  try {
-    const resposta = await fetch(url);
-    if (!resposta.ok) throw new Error('Erro na API wttr.in');
+      const urlClima = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
+      const urlMar = `https://open-meteo.com{lat}&longitude=${lon}&current=wave_height,wave_direction,wave_period&timezone=auto`;
 
-    const dados = await resposta.json();
-    const atual = dados.current_condition[0];
-    const area = dados.nearest_area[0];
-
-    const nomeLocal = `${area.areaName[0].value}, ${area.region[0].value || area.country[0].value}`;
-    const graus = Number(atual.winddirDegree);
-    const cardeal = obterPontoCardeal(graus);
-
-    localNome.innerText = `📍 ${nomeLocal}`;
-    document.getElementById('temp').innerText = `${Number(atual.temp_C).toFixed(1)} °C`;
-    document.getElementById('sensacao').innerText = `Sensação: ${Number(atual.FeelsLikeC).toFixed(1)} °C`;
-    document.getElementById('vento').innerText = `${Number(atual.windspeedKmph).toFixed(1)} km/h`;
-    document.getElementById('direcao').innerText = `Direção: ${graus}° (${cardeal})`;
-    document.getElementById('pressao').innerText = `${atual.pressure} hPa`;
-    document.getElementById('umidade').innerText = `${atual.humidity} %`;
-
-    agulhaVento.style.transform = `rotate(${graus}deg)`;
-  } catch (erro) {
-    localNome.innerText = "Cidade não encontrada ou falha na conexão.";
-    console.error(erro);
-  }
-}
-
-async function buscarCidade() {
-  const termo = inputCidade.value.trim();
-  if (!termo) return;
-
-  btnBuscar.disabled = true;
-  await buscarClimaPorNome(termo);
-  btnBuscar.disabled = false;
-}
-
-// Inicia com Tramandaí
-buscarClimaPorNome("Tramandai");
-
-  try {
-        // Dispara as duas requisições simultaneamente
-      const [resClima, resMar] = await Promise.all([
-
+      try {
+        const [resClima, resMar] = await Promise.all([
           fetch(urlClima),
           fetch(urlMar)
         ]);
@@ -232,9 +192,8 @@ buscarClimaPorNome("Tramandai");
 
         const dadosClima = await resClima.json();
         const atual = dadosClima.current;
-        const grausVento = atual.wind_direction_10m
-        
-        // Preenche dados atmosféricos
+        const grausVento = atual.wind_direction_10m;
+
         localNome.innerText = `📍 ${nomeExibicao}`;
         document.getElementById('temp').innerText = `${atual.temperature_2m.toFixed(1)} °C`;
         document.getElementById('sensacao').innerText = `Sensação: ${atual.apparent_temperature.toFixed(1)} °C`;
@@ -244,7 +203,6 @@ buscarClimaPorNome("Tramandai");
         document.getElementById('umidade').innerText = `${atual.relative_humidity_2m} %`;
         agulhaVento.style.transform = `rotate(${grausVento}deg)`;
 
-        // Preenche dados marítimos (se a cidade tiver litoral)
         if (resMar.ok) {
           const dadosMar = await resMar.json();
           const mar = dadosMar.current;
@@ -296,9 +254,9 @@ buscarClimaPorNome("Tramandai");
       if (evento.key === 'Enter') buscarCidade();
     });
 
-    // Inicia com Tramandaí, RS (coordenada costeira)
     carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
   </script>
+
 </body>
 </html>
 
