@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Telemetria Atmosférica | JJBRAIN</title>
+  <title>Telemetria Atmosférica & Marítima | JJBRAIN</title>
   <style>
     body {
       margin: 0;
@@ -73,6 +73,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
+    .card-largo {
+      grid-column: 1 / -1;
+      border-color: #0284c7;
+    }
     .dado-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
     .dado-valor { font-size: 20px; font-weight: bold; color: #f8fafc; margin-top: 4px; }
     .dado-extra { font-size: 11px; color: #fbbf24; margin-top: 2px; }
@@ -100,11 +104,11 @@
   </div>
 
   <div class="painel">
-    <h3>Estação Atmosférica ao Vivo</h3>
-    <div class="sub">Consumo de API externa via fetch() e async/await com telemetria vetorial.</div>
+    <h3>Estação Atmosférica & Marítima</h3>
+    <div class="sub">Requisições simultâneas via Promise.all() nas APIs Meteorológica e Oceânica.</div>
 
     <div class="busca-box">
-      <input type="text" id="cidadeInput" placeholder="Buscar cidade (ex: Porto Alegre, Tokyo)...">
+      <input type="text" id="cidadeInput" placeholder="Buscar cidade (ex: Tramandaí, Florianópolis)...">
       <button id="btnBuscar">Buscar</button>
     </div>
 
@@ -123,14 +127,12 @@
             <div class="dado-label">Vento</div>
             <div class="dado-valor" id="vento">-- km/h</div>
           </div>
-          <!-- Bússola Vetorial SVG -->
           <svg class="bussola" viewBox="0 0 50 50">
             <circle cx="25" cy="25" r="22" fill="none" stroke="#1e4d3e" stroke-width="2"/>
             <text x="25" y="9" text-anchor="middle" fill="#ef4444" font-size="7" font-weight="bold">N</text>
             <text x="25" y="46" text-anchor="middle" fill="#64748b" font-size="6">S</text>
             <text x="43" y="27" text-anchor="middle" fill="#64748b" font-size="6">L</text>
             <text x="7" y="27" text-anchor="middle" fill="#64748b" font-size="6">O</text>
-            <!-- Agulha que gira via JavaScript -->
             <g id="agulhaVento">
               <polygon points="25,11 29,25 25,22 21,25" fill="#38bdf8"/>
               <polygon points="25,39 29,25 25,28 21,25" fill="#475569"/>
@@ -152,6 +154,13 @@
         <div class="dado-valor" id="umidade">-- %</div>
         <div class="dado-extra">Relativa do ar</div>
       </div>
+
+      <!-- Novo Card Marítimo -->
+      <div class="dado-card card-largo">
+        <div class="dado-label">Ondulação & Condição Marítima</div>
+        <div class="dado-valor" id="ondasAltura">-- m</div>
+        <div class="dado-extra" id="ondasDetalhes">Período: -- s • Direção: --°</div>
+      </div>
     </div>
   </div>
 
@@ -169,27 +178,47 @@
 
     async function carregarClima(lat, lon, nomeExibicao) {
       localNome.innerText = `Atualizando ${nomeExibicao}...`;
-      const url = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
+
+      const urlClima = `https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m&timezone=auto`;
+      const urlMar = `https://open-meteo.com{lat}&longitude=${lon}&current=wave_height,wave_direction,wave_period&timezone=auto`;
 
       try {
-        const resposta = await fetch(url);
-        if (!resposta.ok) throw new Error('Falha na API de clima');
+        // Dispara as duas requisições simultaneamente
+        const [resClima, resMar] = await Promise.all([
+          fetch(urlClima),
+          fetch(urlMar)
+        ]);
 
-        const dados = await resposta.json();
-        const atual = dados.current;
-        const graus = atual.wind_direction_10m;
-        const cardeal = obterPontoCardeal(graus);
+        if (!resClima.ok) throw new Error('Falha na API atmosférica');
 
+        const dadosClima = await resClima.json();
+        const atual = dadosClima.current;
+        const grausVento = atual.wind_direction_10m;
+
+        // Preenche dados atmosféricos
         localNome.innerText = `📍 ${nomeExibicao}`;
         document.getElementById('temp').innerText = `${atual.temperature_2m.toFixed(1)} °C`;
         document.getElementById('sensacao').innerText = `Sensação: ${atual.apparent_temperature.toFixed(1)} °C`;
         document.getElementById('vento').innerText = `${atual.wind_speed_10m.toFixed(1)} km/h`;
-        document.getElementById('direcao').innerText = `Direção: ${graus}° (${cardeal})`;
+        document.getElementById('direcao').innerText = `Direção: ${grausVento}° (${obterPontoCardeal(grausVento)})`;
         document.getElementById('pressao').innerText = `${Math.round(atual.pressure_msl)} hPa`;
         document.getElementById('umidade').innerText = `${atual.relative_humidity_2m} %`;
+        agulhaVento.style.transform = `rotate(${grausVento}deg)`;
 
-        // Gira a agulha SVG suavemente para o ângulo real do vento
-        agulhaVento.style.transform = `rotate(${graus}deg)`;
+        // Preenche dados marítimos (se a cidade tiver litoral)
+        if (resMar.ok) {
+          const dadosMar = await resMar.json();
+          const mar = dadosMar.current;
+
+          if (mar && mar.wave_height !== null) {
+            const dirOnda = obterPontoCardeal(mar.wave_direction);
+            document.getElementById('ondasAltura').innerText = `${mar.wave_height.toFixed(2)} m`;
+            document.getElementById('ondasDetalhes').innerText = `Período: ${mar.wave_period.toFixed(1)} s • Direção: ${mar.wave_direction}° (${dirOnda})`;
+          } else {
+            document.getElementById('ondasAltura').innerText = "Área Continental";
+            document.getElementById('ondasDetalhes').innerText = "Sem dados oceânicos para esta coordenada";
+          }
+        }
       } catch (erro) {
         localNome.innerText = "Erro ao conectar com a API meteorológica.";
         console.error(erro);
@@ -228,10 +257,11 @@
       if (evento.key === 'Enter') buscarCidade();
     });
 
-    // Inicia com Tramandaí, RS
+    // Inicia com Tramandaí, RS (coordenada costeira)
     carregarClima(-29.9852, -50.1331, "Tramandaí, RS");
   </script>
 </body>
 </html>
+
 
 
