@@ -358,7 +358,16 @@
       filtrosContainer.querySelector(".ativo").classList.remove("ativo");
       botao.classList.add("ativo");
 
-      areaAtual = botao.dataset.area;
+            areaAtual = botao.dataset.area;
+      aplicarFiltros();
+    });
+
+    renderizarCards(experimentos);
+  </script>
+</body>
+</html>
+
+
 
 
 
