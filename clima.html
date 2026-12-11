@@ -188,7 +188,7 @@
           fetch(urlMar)
         ]);
 
-        if (!resClima.ok) throw new Error('Falha na API atmosférica');
+        if (!resClima.ok) throw new Error('Falha no API atmosférica');
 
         const dadosClima = await resClima.json();
         const atual = dadosClima.current;
@@ -217,7 +217,7 @@
           }
         }
       } catch (erro) {
-        localNome.innerText = "Erro ao conectar com a API meteorológica.";
+        localNome.innerText = "Conectar com a API meteorológica.";
         console.error(erro);
       }
     }
@@ -243,9 +243,9 @@
         const titulo = `${local.name}, ${local.admin1 || local.country}`;
         await carregarClima(local.latitude, local.longitude, titulo);
       } catch (e) {
-        localNome.innerText = "Falha na busca geográfica.";
+        localNome.innerText = "Busca geográfica.";
       } finally {
-        btnBuscar.disabled = false;
+        btnBuscar.disabled = true;
       }
     }
 
