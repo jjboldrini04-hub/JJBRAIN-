@@ -288,6 +288,25 @@
         corCamara = 'rgba(148, 163, 184, 0.35)';
         escAberta = true;
       }
+      const topoCilindro = 75;
+      const larguraCilindro = 96;
+
+      // Câmara de combustão
+      ctx.fillStyle = corCamara;
+      ctx.fillRect(cx - larguraCilindro / 2, topoCilindro, larguraCilindro, pistaoY - topoCilindro);
+
+      // Paredes do cilindro
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx - larguraCilindro / 2, 250);
+      ctx.moveTo(cx + larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx + larguraCilindro / 2, 250);
+      ctx.stroke();
+
+      // Válvulas + Etiquetas ADM e ESC
+      ctx.font = 'bold 9px system-ui';
 
       </script>
 </body>
