@@ -128,7 +128,8 @@
 
   <canvas id="motorCanvas" width="380" height="410"></canvas>
 
-  <script>    const canvas = document.getElementById('motorCanvas');
+  <script>   
+    const canvas = document.getElementById('motorCanvas');
     const ctx = canvas.getContext('2d');
     const rpmSlider = document.getElementById('rpm');
     const vRpm = document.getElementById('vRpm');
@@ -226,7 +227,141 @@
       ctx.fill();
     }
 
-    function desenharMotor() {
+    function desenharMotor() {       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const rpm = parseFloat(rpmSlider.value);
+      const omega = (rpm * 2 * Math.PI) / 60;
+
+      if (!pausado) {
+        const fatorTempo = cameraLenta ? 0.035 : 0.25;
+        const radPorFrame = (omega / 60) * fatorTempo;
+        angulo = (angulo + radPorFrame) % (Math.PI * 4);
+      }
+
+      const rReal = 0.043;
+      const lReal = 0.140;
+      const lambda = rReal / lReal;
+      const velInstantanea = pausado ? 0 : Math.abs(rReal * omega * (Math.sin(angulo) + (lambda / 2) * Math.sin(2 * angulo)));
+
+      const graus = (angulo * 180 / Math.PI);
+      document.getElementById('vAngulo').innerText = Math.floor(graus) + '°';
+      document.getElementById('vVelPistao').innerText = velInstantanea.toFixed(1) + ' m/s';
+
+      const cx = canvas.width / 2 + 25; // Deslocado levemente à direita para dar espaço ao gráfico P-V
+      const cyVirabrequim = 295;
+      const rManivela = 42;
+      const lBiela = 125;
+
+      const pinoX = cx + rManivela * Math.sin(angulo);
+      const pinoY = cyVirabrequim - rManivela * Math.cos(angulo);
+
+      const dx = pinoX - cx;
+      const dyBiela = Math.sqrt(lBiela * lBiela - dx * dx);
+      const pistaoY = pinoY - dyBiela;
+
+      let corCamara = 'rgba(56, 189, 248, 0.15)';
+      let admAberta = false;
+      let escAberta = false;
+      let faisca = false;
+
+      if (graus < 180) {
+        faseTexto.innerText = "1. Admissão (0° - 180°)";
+        faseTexto.style.color = "#38bdf8";
+        corCamara = 'rgba(56, 189, 248, 0.35)';
+        admAberta = true;
+      } else if (graus < 360) {
+        faseTexto.innerText = "2. Compressão (180° - 360°)";
+        faseTexto.style.color = "#fbbf24";
+        const fator = (graus - 180) / 180;
+        corCamara = `rgba(251, 191, 36, ${0.2 + fator * 0.45})`;
+      } else if (graus < 540) {
+        faseTexto.innerText = "3. Combustão / Trabalho (360° - 540°)";
+        faseTexto.style.color = "#ef4444";
+        const fator = 1 - (graus - 360) / 180;
+        corCamara = `rgba(239, 68, 68, ${0.25 + fator * 0.65})`;
+        if (graus < 390) faisca = true;
+      } else {
+        faseTexto.innerText = "4. Escape (540° - 720°)";
+        faseTexto.style.color = "#cbd5e1";
+        corCamara = 'rgba(148, 163, 184, 0.35)';
+        escAberta = true;
+      }
+
+      const topoCilindro = 75;
+      const larguraCilindro = 96;
+
+      // Câmara de combustão
+      ctx.fillStyle = corCamara;
+      ctx.fillRect(cx - larguraCilindro / 2, topoCilindro, larguraCilindro, pistaoY - topoCilindro);
+
+      // Paredes do cilindro
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx - larguraCilindro / 2, 250);
+      ctx.moveTo(cx + larguraCilindro / 2, topoCilindro);
+      ctx.lineTo(cx + larguraCilindro / 2, 250);
+      ctx.stroke();
+
+      // Válvulas + Etiquetas ADM e ESC
+      ctx.font = 'bold 9px system-ui';
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = admAberta ? '#38bdf8' : '#64748b';
+      ctx.fillRect(cx - 32, topoCilindro - 18 + (admAberta ? 8 : 0), 22, 6);
+      ctx.fillText('ADM', cx - 21, topoCilindro - 22);
+
+      ctx.fillStyle = escAberta ? '#ef4444' : '#64748b';
+      ctx.fillRect(cx + 10, topoCilindro - 18 + (escAberta ? 8 : 0), 22, 6);
+      ctx.fillText('ESC', cx + 21, topoCilindro - 22);
+      ctx.textAlign = 'left';
+
+      // Vela de ignição
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - 4, topoCilindro - 22, 8, 22);
+      if (faisca) {
+        ctx.beginPath();
+        ctx.arc(cx, topoCilindro + 6, 13, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+      }
+
+      // Virabrequim e Biela
+      ctx.beginPath();
+      ctx.arc(cx, cyVirabrequim, rManivela + 10, 0, Math.PI * 2);
+      ctx.strokeStyle = '#1e4d3e';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(pinoX, pinoY);
+      ctx.lineTo(cx, pistaoY + 18);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      // Pistão
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY, larguraCilindro - 6, 36);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 8, larguraCilindro - 6, 3);
+      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 15, larguraCilindro - 6, 3);
+
+      // Pino
+      ctx.beginPath();
+      ctx.arc(pinoX, pinoY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+
+      // Desenha o Diagrama P-V atualizado
+      desenharDiagramaPV(graus);
+
+      requestAnimationFrame(desenharMotor);
+    }
+
+    desenharMotor();
+
 </script>
   
 </body>
