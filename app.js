@@ -61,6 +61,13 @@ const experimentos = [
     categoria: "APIs & Dados ao Vivo",
     titulo: "Estação Atmosférica",
     descricao: "Leitura em tempo real de temperatura, pressão barométrica, umidade e vetores de vento via API."
+  },
+  {
+    arquivo: "paralaxe.html",
+    area: "Matemática & 3D",
+    categoria: "Geometria Espacial & Ótica",
+    titulo: "Seção Transversal & Paralaxe",
+    descricao: "Corte espacial em camadas profundas e distorção perspectiva com controle de ângulo."
   }
 ];
 
