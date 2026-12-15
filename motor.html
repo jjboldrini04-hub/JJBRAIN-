@@ -15,7 +15,7 @@
       align-items: center;
       padding: 20px;
     }
-    .nav-topo { width: 100%; max-width: 380px; margin-bottom: 14px; }
+        .nav-topo { width: 100%; max-width: 400px; margin-bottom: 14px; }
     .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
     .painel {
       background: #0b2920;
@@ -23,7 +23,7 @@
       padding: 16px;
       border-radius: 12px;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       box-sizing: border-box;
       margin-bottom: 14px;
     }
@@ -32,10 +32,11 @@
     input[type="range"] { width: 100%; margin: 8px 0; }
     .controles-linha {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .fase-badge {
       padding: 5px 10px;
@@ -45,21 +46,36 @@
       background: #051812;
       color: #38bdf8;
       border: 1px solid #1e4d3e;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .botoes-grupo {
+      display: flex;
+      gap: 6px;
+      width: 100%;
     }
     button {
+      flex: 1;
       background: #1e4d3e;
       color: #f8fafc;
       border: 1px solid #38bdf8;
-      padding: 6px 12px;
+      padding: 7px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
+      transition: background-color 0.2s;
     }
+    button:hover { background: #276350; }
     button.ativo {
       background: #ef4444;
       border-color: #ef4444;
       color: #fff;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
     .telemetria {
       display: grid;
@@ -94,10 +110,14 @@
     <h3>Motor 4 Tempos (Ciclo Otto)</h3>
     <label>Rotação Real: <strong id="vRpm">1200 RPM</strong></label>
     <input type="range" id="rpm" min="200" max="6000" step="100" value="1200">
-    
+
     <div class="controles-linha">
-      <span class="fase-badge" id="faseTexto">1. Admissão</span>
-      <button id="btnSlow" onclick="alternarSlow()">Câmera Lenta: OFF</button>
+      <div class="fase-badge" id="faseTexto">1. Admissão (0° - 180°)</div>
+      <div class="botoes-grupo">
+        <button id="btnSlow">Slow: OFF</button>
+        <button id="btnPausa">Pausar</button>
+        <button id="btnPasso" disabled>+15°</button>
+      </div>
     </div>
 
     <div class="telemetria">
@@ -106,7 +126,7 @@
     </div>
   </div>
 
-  <canvas id="motorCanvas" width="360" height="390"></canvas>
+  <canvas id="motorCanvas" width="380" height="410"></canvas>
 
   <script>
     const canvas = document.getElementById('motorCanvas');
