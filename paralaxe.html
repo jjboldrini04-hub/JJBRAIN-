@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seção Transversal & Paralaxe | JJBRAIN</title>
+  <style>
+    body {
+      margin: 0;
+      background: #051812;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      user-select: none;
+    }
+    .nav-topo { width: 100%; max-width: 400px; margin-bottom: 14px; }
+    .nav-topo a { color: #ef4444; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .painel {
+      background: #0b2920;
+      border: 1px solid #1e4d3e;
+      padding: 16px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+    }
+    h3 { margin: 0 0 8px 0; color: #fbbf24; }
+    label { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 8px; }
+    input[type="range"] { width: 100%; margin: 6px 0; }
+    .botoes-grupo { display: flex; gap: 6px; margin-top: 8px; }
+    button {
+      flex: 1;
+      background: #1e4d3e;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.ativo { background: #38bdf8; color: #051812; }
+    .telemetria {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1e4d3e;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .telemetria div { background: #051812; padding: 6px 10px; border-radius: 6px; }
+    .telemetria strong { color: #fbbf24; font-size: 14px; display: block; }
+    canvas {
+      background: #030f0b;
+      border-radius: 12px;
+      border: 1px solid #1e4d3e;
+      max-width: 100%;
+      touch-action: none;
+    }
+    .dica { font-size: 11px; color: #94a3b8; margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="nav-topo">
+    <a href="index.html">← Voltar ao JJBRAIN</a>
+  </div>
+
+  <div class="painel">
+    <h3>Seção Transversal & Paralaxe</h3>
+    <label>Plano de Corte (Z): <strong id="vCorte">50%</strong></label>
+    <input type="range" id="corteSlider" min="0" max="100" value="50">
+
+    <label>Distorção / Paralaxe: <strong id="vParalaxe">0°</strong></label>
+    <input type="range" id="paralaxeSlider" min="-45" max="45" value="0">
+
+    <div class="botoes-grupo">
+      <button id="btnForma" class="ativo">Forma: Bloco Arquitetônico</button>
+      <button id="btnReset">Centralizar</button>
+    </div>
+
+    <div class="telemetria">
+      <div>Camadas Visíveis <strong id="vCamadas">4 / 8</strong></div>
+      <div>Fator Perspectiva <strong id="vPersp">1.00x</strong></div>
+    </div>
+  </div>
+
+  <canvas id="paralaxeCanvas" width="380" height="380"></canvas>
+  <div class="dica">Arraste o dedo sobre o quadro para inclinar a perspectiva</div>
+  <script>
+    const canvas = document.getElementById('paralaxeCanvas');
+    const ctx = canvas.getContext('2d');
+    const corteSlider = document.getElementById('corteSlider');
+    const paralaxeSlider = document.getElementById('paralaxeSlider');
+    const btnForma = document.getElementById('btnForma');
+    const btnReset = document.getElementById('btnReset');
+
+    let modoCilindro = false;
+    let arrastando = false;
+    let inicioX = 0;
+    let anguloX = 0; // -45 a 45
+    let anguloY = 12; // inclinação vertical sutil
+
+    btnForma.addEventListener('click', () => {
+      modoCilindro = !modoCilindro;
+      btnForma.innerText = modoCilindro ? "Forma: Cilindro Concêntrico" : "Forma: Bloco Arquitetônico";
+    });
+
+    btnReset.addEventListener('click', () => {
+      anguloX = 0;
+      anguloY = 12;
+      paralaxeSlider.value = 0;
+      corteSlider.value = 50;
+    });
+
+    paralaxeSlider.addEventListener('input', () => {
+      anguloX = parseFloat(paralaxeSlider.value);
+    });
+
+    // Interação por toque e mouse no canvas
+    canvas.addEventListener('pointerdown', (e) => {
+      arrastando = true;
+      inicioX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!arrastando) return;
+      const deltaX = e.clientX - inicioX;
+      inicioX = e.clientX;
+      anguloX = Math.max(-45, Math.min(45, anguloX + deltaX * 0.35));
+      paralaxeSlider.value = Math.round(anguloX);
+    });
+    window.addEventListener('pointerup', () => arrastando = false);
+
+    function desenhar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cortePct = parseFloat(corteSlider.value);
+      document.getElementById('vCorte').innerText = cortePct + '%';
+      document.getElementById('vParalaxe').innerText = Math.round(anguloX) + '°';
+
+      const totalCamadas = 8;
+      const camadasAtivas = Math.max(1, Math.ceil((cortePct / 100) * totalCamadas));
+      document.getElementById('vCamadas').innerText = `${camadasAtivas} / ${totalCamadas}`;
+
+      const fatorPersp = (1 + Math.abs(anguloX) / 90).toFixed(2);
+      document.getElementById('vPersp').innerText = fatorPersp + 'x';
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 10;
+      const radX = (anguloX * Math.PI) / 180;
+
+      // Desenha grade de referência no fundo
+      ctx.strokeStyle = 'rgba(30, 77, 62, 0.35)';
+      ctx.lineWidth = 1;
+      for (let g = -140; g <= 140; g += 35) {
+        ctx.beginPath();
+        ctx.moveTo(cx + g, 30);
+        ctx.lineTo(cx + g + Math.sin(radX) * 40, canvas.height - 30);
+        ctx.stroke();
+      }
+
+      // Desenha do fundo (i = 0) para a frente (i = camadasAtivas - 1)
+      for (let i = 0; i < totalCamadas; i++) {
+        const profundidade = i - totalCamadas / 2; // -4 a +3
+        const deslocX = Math.sin(radX) * profundidade * 22;
+        const deslocY = profundidade * 9;
+        const escala = 1 + profundidade * 0.045 * parseFloat(fatorPersp);
+
+        const cortada = i >= camadasAtivas;
+        const ehPlanoCorte = i === camadasAtivas - 1;
+
+        ctx.save();
+        ctx.translate(cx + deslocX, cy + deslocY);
+        ctx.scale(escala, escala);
+
+        const tamanho = 150 - i * 8;
+
+        if (cortada) {
+          // Camadas removidas pelo corte aparecem apenas como linha fantasma tracejada
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+          ctx.lineWidth = 1;
+        } else if (ehPlanoCorte) {
+          // Plano ativo da seção transversal destacado em âmbar/ciano
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.5;
+        } else {
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.06 + i * 0.025})`;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1.4;
+        }
+
+        if (modoCilindro) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, tamanho * 0.6, tamanho * 0.42, 0, 0, Math.PI * 2);
+          if (!cortada) ctx.fill();
+          ctx.stroke();
+
+          // Núcleo interno vazado
+          ctx.beginPath();
+          ctx.ellipse(0, 0, tamanho * 0.25, tamanho * 0.17, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          // Bloco arquitetônico escalonado com recorte interno
+          const w = tamanho * 1.15;
+          const h = tamanho * 0.85;
+          if (!cortada) ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+          // Estrutura interna revelada no corte
+          ctx.strokeRect(-w * 0.25, -h * 0.25, w * 0.5, h * 0.5);
+        }
+
+        // Hachura técnica na face exata do corte transversal
+        if (ehPlanoCorte) {
+          ctx.beginPath();
+          ctx.moveTo(-40, -40);
+          ctx.lineTo(40, 40);
+          ctx.moveTo(-40, 0);
+          ctx.lineTo(0, 40);
+          ctx.moveTo(0, -40);
+          ctx.lineTo(40, 0);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // Etiqueta do plano de corte ativo
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 11px system-ui';
+      ctx.fillText(`SEÇÃO ATIVA: CAMADA ${camadasAtivas}`, 16, 24);
+
+      requestAnimationFrame(desenhar);
+    }
+
+    desenhar();
+  </script>
+</body>
+</html>
