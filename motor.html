@@ -128,147 +128,107 @@
 
   <canvas id="motorCanvas" width="380" height="410"></canvas>
 
-  <script>
-    const canvas = document.getElementById('motorCanvas');
+  <script>    const canvas = document.getElementById('motorCanvas');
     const ctx = canvas.getContext('2d');
     const rpmSlider = document.getElementById('rpm');
     const vRpm = document.getElementById('vRpm');
     const faseTexto = document.getElementById('faseTexto');
     const btnSlow = document.getElementById('btnSlow');
+    const btnPausa = document.getElementById('btnPausa');
+    const btnPasso = document.getElementById('btnPasso');
 
     let angulo = 0; // 0 a 4*PI (720 graus)
     let cameraLenta = false;
+    let pausado = false;
 
     rpmSlider.addEventListener('input', () => {
       vRpm.innerText = rpmSlider.value + ' RPM';
     });
 
-    function alternarSlow() {
+    btnSlow.addEventListener('click', () => {
       cameraLenta = !cameraLenta;
-      btnSlow.innerText = cameraLenta ? "Câmera Lenta: ON (0.15x)" : "Câmera Lenta: OFF";
+      btnSlow.innerText = cameraLenta ? "Slow: ON (0.15x)" : "Slow: OFF";
       btnSlow.classList.toggle('ativo', cameraLenta);
+    });
+
+    btnPausa.addEventListener('click', () => {
+      pausado = !pausado;
+      btnPausa.innerText = pausado ? "Continuar" : "Pausar";
+      btnPausa.classList.toggle('ativo', pausado);
+      btnPasso.disabled = !pausado;
+    });
+
+    btnPasso.addEventListener('click', () => {
+      if (!pausado) return;
+      const passoRad = (15 * Math.PI) / 180;
+      angulo = (angulo + passoRad) % (Math.PI * 4);
+    });
+
+    // Calcula Pressão normalizada (0 a 1) para o diagrama P-V didático
+    function calcularPressaoRelativa(graus) {
+      if (graus < 180) return 0.12; // Admissão (pressão atmosférica)
+      if (graus < 360) {
+        const t = (graus - 180) / 180;
+        return 0.12 + 0.35 * Math.pow(t, 2.2); // Compressão adiabática
+      }
+      if (graus < 375) {
+        const t = (graus - 360) / 15;
+        return 0.47 + 0.53 * t; // Explosão isocórica (pico de pressão)
+      }
+      if (graus < 540) {
+        const t = (graus - 375) / 165;
+        return 1.0 - 0.78 * Math.pow(t, 0.7); // Expansão (trabalho)
+      }
+      const t = (graus - 540) / 180;
+      return 0.22 - 0.10 * t; // Escape
+    }
+
+    // Desenha o mini Diagrama P-V no canto inferior esquerdo
+    function desenharDiagramaPV(grausAtual) {
+      const boxX = 14, boxY = 305, boxW = 92, boxH = 88;
+
+      ctx.fillStyle = 'rgba(11, 41, 32, 0.85)';
+      ctx.strokeStyle = '#1e4d3e';
+      ctx.lineWidth = 1;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 9px system-ui';
+      ctx.fillText('DIAGRAMA P×V', boxX + 8, boxY + 13);
+
+      // Traça o ciclo completo como guia
+      ctx.beginPath();
+      for (let g = 0; g <= 720; g += 5) {
+        const rad = (g * Math.PI) / 180;
+        const volNorm = (1 - Math.cos(rad)) / 2; // 0 (PMS) a 1 (PMI)
+        const pressNorm = calcularPressaoRelativa(g);
+
+        const px = boxX + 12 + volNorm * (boxW - 24);
+        const py = boxY + boxH - 12 - pressNorm * (boxH - 30);
+        if (g === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Ponto atual brilhante na curva
+      const radAtual = (grausAtual * Math.PI) / 180;
+      const volAtual = (1 - Math.cos(radAtual)) / 2;
+      const pressAtual = calcularPressaoRelativa(grausAtual);
+      const pontoX = boxX + 12 + volAtual * (boxW - 24);
+      const pontoY = boxY + boxH - 12 - pressAtual * (boxH - 30);
+
+      ctx.beginPath();
+      ctx.arc(pontoX, pontoY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
     }
 
     function desenharMotor() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const rpm = parseFloat(rpmSlider.value);
-      const omega = (rpm * 2 * Math.PI) / 60; // rad/s reais
-      const fatorTempo = cameraLenta ? 0.035 : 0.25;
-      const radPorFrame = (omega / 60) * fatorTempo;
-      angulo = (angulo + radPorFrame) % (Math.PI * 4);
-
-      // Cálculo físico real (curso 86mm -> r = 0.043m, biela = 0.140m)
-      const rReal = 0.043;
-      const lReal = 0.140;
-      const lambda = rReal / lReal;
-      const velInstantanea = Math.abs(rReal * omega * (Math.sin(angulo) + (lambda / 2) * Math.sin(2 * angulo)));
-
-      const graus = (angulo * 180 / Math.PI);
-      document.getElementById('vAngulo').innerText = Math.floor(graus) + '°';
-      document.getElementById('vVelPistao').innerText = velInstantanea.toFixed(1) + ' m/s';
-
-      const cx = canvas.width / 2;
-      const cyVirabrequim = 285;
-      const rManivela = 42;
-      const lBiela = 125;
-
-      const pinoX = cx + rManivela * Math.sin(angulo);
-      const pinoY = cyVirabrequim - rManivela * Math.cos(angulo);
-
-      const dx = pinoX - cx;
-      const dyBiela = Math.sqrt(lBiela * lBiela - dx * dx);
-      const pistaoY = pinoY - dyBiela;
-
-      let corCamara = 'rgba(56, 189, 248, 0.15)';
-      let admAberta = false;
-      let escAberta = false;
-      let faisca = false;
-
-      if (graus < 180) {
-        faseTexto.innerText = "1. Admissão";
-        corCamara = 'rgba(56, 189, 248, 0.35)';
-        admAberta = true;
-      } else if (graus < 360) {
-        faseTexto.innerText = "2. Compressão";
-        const fator = (graus - 180) / 180;
-        corCamara = `rgba(251, 191, 36, ${0.2 + fator * 0.45})`;
-      } else if (graus < 540) {
-        faseTexto.innerText = "3. Combustão";
-        const fator = 1 - (graus - 360) / 180;
-        corCamara = `rgba(239, 68, 68, ${0.25 + fator * 0.65})`;
-        if (graus < 390) faisca = true;
-      } else {
-        faseTexto.innerText = "4. Escape";
-        corCamara = 'rgba(148, 163, 184, 0.35)';
-        escAberta = true;
-      }
-
-      const topoCilindro = 70;
-      const larguraCilindro = 96;
-
-      // Câmara de combustão
-      ctx.fillStyle = corCamara;
-      ctx.fillRect(cx - larguraCilindro / 2, topoCilindro, larguraCilindro, pistaoY - topoCilindro);
-
-      // Paredes do cilindro
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx - larguraCilindro / 2, topoCilindro);
-      ctx.lineTo(cx - larguraCilindro / 2, 240);
-      ctx.moveTo(cx + larguraCilindro / 2, topoCilindro);
-      ctx.lineTo(cx + larguraCilindro / 2, 240);
-      ctx.stroke();
-
-      // Válvulas
-      ctx.fillStyle = admAberta ? '#38bdf8' : '#64748b';
-      ctx.fillRect(cx - 32, topoCilindro - 18 + (admAberta ? 8 : 0), 22, 6);
-      ctx.fillStyle = escAberta ? '#ef4444' : '#64748b';
-      ctx.fillRect(cx + 10, topoCilindro - 18 + (escAberta ? 8 : 0), 22, 6);
-
-      // Vela de ignição
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(cx - 4, topoCilindro - 22, 8, 22);
-      if (faisca) {
-        ctx.beginPath();
-        ctx.arc(cx, topoCilindro + 6, 13, 0, Math.PI * 2);
-        ctx.fillStyle = '#fef08a';
-        ctx.fill();
-      }
-
-      // Virabrequim e Biela
-      ctx.beginPath();
-      ctx.arc(cx, cyVirabrequim, rManivela + 10, 0, Math.PI * 2);
-      ctx.strokeStyle = '#1e4d3e';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(pinoX, pinoY);
-      ctx.lineTo(cx, pistaoY + 18);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 7;
-      ctx.stroke();
-
-      // Pistão
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY, larguraCilindro - 6, 36);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 8, larguraCilindro - 6, 3);
-      ctx.fillRect(cx - larguraCilindro / 2 + 3, pistaoY + 15, larguraCilindro - 6, 3);
-
-      // Pino
-      ctx.beginPath();
-      ctx.arc(pinoX, pinoY, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fill();
-
-      requestAnimationFrame(desenharMotor);
-    }
-
-    desenharMotor();
-  </script>
+</script>
+  
 </body>
 </html>
 
