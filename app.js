@@ -74,8 +74,8 @@ const experimentos = [
     area: "Dados & Sistemas",
     categoria: "IA & Espaço Latente",
     titulo: "Neuralês & Espaço Vetorial",
-    descricao: "Decodificador de vetores 
-  }     
+    descricao: "Decodificador de vetores 4D, fronteiras positivo/negativo na origem, feixes paralelos e álgebra semântica."
+  }
 ];
 
 const grid = document.getElementById("gridExperimentos");
@@ -135,4 +135,5 @@ filtrosContainer.addEventListener("click", (evento) => {
 });
 
 renderizarCards(experimentos);
+
 
