@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neuralês & Espaço Latente | JJBRAIN</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171d2c;
+      --border: #232c42;
+      --text: #e6edf7;
+      --muted: #8b98b5;
+      --c1: #00f0ff;
+      --c2: #10b981;
+      --c3: #a855f7;
+      --c4: #f59e0b;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c1);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; max-width: 640px; }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .grid-main, .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main, .grid-bottom { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; }
+    #radarCanvas { height: 320px; }
+    #linesCanvas { height: 145px; }
+
+    .slider-group {
+      margin-bottom: 14px;
+      background: var(--surface-2);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .val-pill {
+      font-family: monospace;
+      font-size: 0.84rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #090b10;
+    }
+
+    .slider-poles {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--c1); }
+    #s2 { accent-color: var(--c2); }
+    #s3 { accent-color: var(--c3); }
+    #s4 { accent-color: var(--c4); }
+
+    .vector-readout {
+      font-family: monospace;
+      background: #06080c;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .match-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .match-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .match-item.top {
+      border-color: var(--c1);
+      background: rgba(0, 240, 255, 0.05);
+    }
+
+    .match-top-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 0.92rem;
+    }
+
+    .match-score { font-family: monospace; font-size: 0.8rem; color: var(--c1); }
+
+    .bar-bg { height: 6px; background: #090b10; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--c3), var(--c1)); }
+
+    .algebra-row, .token-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    select, input[type="text"] {
+      background: #090b10;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .token-input-wrap input { flex: 1; min-width: 180px; }
+    .op-symbol { font-weight: 700; color: var(--c1); }
+
+    .btn {
+      background: var(--c1);
+      color: #05070a;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .tokens-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .token-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 100px;
+    }
+
+    .token-word { font-weight: 600; font-size: 0.88rem; }
+    .token-id { font-family: monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 5px; }
+    .mini-stripes { display: flex; gap: 3px; height: 16px; align-items: flex-end; }
+    .stripe { flex: 1; border-radius: 2px; min-height: 3px; }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Dados &amp; Sistemas • IA Latente</span>
+        <h1>Neuralês &amp; Espaço Vetorial</h1>
+        <p class="subtitle">
+          Simulador de embeddings 4D, fronteiras na origem (0.0), feixes paralelos de sentido e álgebra semântica.
+        </p>
+      </div>
+      <a href="index.html" class="back-btn">← Voltar ao Laboratório</a>
+    </header>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-title">
+          <span>Mapa Geométrico &amp; Feixes Paralelos</span>
+          <span style="font-size:0.75rem;color:var(--muted);font-family:monospace;">X: D1 | Y: D2</span>
+        </div>
+        <p class="card-desc">
+          Projeção 2D (D1 × D2) e os 4 canais coloridos cruzando a fronteira neutra <strong>0.0</strong>.
+        </p>
+
+        <div class="canvas-wrap">
+          <canvas id="radarCanvas"></canvas>
+        </div>
+
+        <div class="canvas-wrap" style="margin-top: 12px;">
+          <canvas id="linesCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Decodificador de Vetor 4D</div>
+        <p class="card-desc">Arraste os eixos (-1.0 a +1.0) para navegar pelo espaço latente.</p>
+
+        <div class="vector-readout" id="vectorReadout">
+          ( +0.000, +0.000, +0.000, +0.000 )
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span style="color:var(--c1);">● 1ª Dimensão (Natureza)</span>
+            <span class="val-pill" id="v1">+0.00</span>
+          </div>
+          <input type="range" id="s1" min="-1" max="1" step="0.05" value="0" />
+          <div class="slider-poles"><span>-1.0 Objeto</span><span>0.0 Neutro</span><span>+1.0 Ser Vivo</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span style="color:var(--c2);">● 2ª Dimensão (Temperatura)</span>
+            <span class="val-pill" id="v2">+0.00</span>
+          </div>
+          <input type="range" id="s2" min="-1" max="1" step="0.05" value="0" />
+          <div class="slider-poles"><span>-1.0 Muito Frio</span><span>0.0 Neutro</span><span>+1.0 Muito Quente</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span style="color:var(--c3);">● 3ª Dimensão (Escala / Porte)</span>
+            <span class="val-pill" id="v3">+0.00</span>
+          </div>
+          <input type="range" id="s3" min="-1" max="1" step="0.05" value="0" />
+          <div class="slider-poles"><span>-1.0 Pequeno</span><span>0.0 Neutro</span><span>+1.0 Gigante</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span style="color:var(--c4);">● 4ª Dimensão (Origem)</span>
+            <span class="val-pill" id="v4">+0.00</span>
+          </div>
+          <input type="range" id="s4" min="-1" max="1" step="0.05" value="0" />
+          <div class="slider-poles"><span>-1.0 Artificial</span><span>0.0 Neutro</span><span>+1.0 100% Natural</span></div>
+        </div>
+
+        <div style="font-size:0.84rem;font-weight:600;margin:12px 0 8px;">Tradução por Similaridade de Cosseno:</div>
+        <div class="match-list" id="matchList"></div>
+      </div>
+    </div>
+
+    <div class="grid-bottom">
+      <div class="card">
+        <div class="card-title">Calculadora de Álgebra Vetorial</div>
+        <p class="card-desc">Some e subtraia conceitos no espaço matemático e envie o resultado para o radar.</p>
+
+        <div class="algebra-row">
+          <select id="wordA"></select>
+          <span class="op-symbol">−</span>
+          <select id="wordB"></select>
+          <span class="op-symbol">+</span>
+          <select id="wordC"></select>
+          <button class="btn" id="calcAlgebraBtn">Calcular</button>
+        </div>
+
+        <div id="algebraResult" style="font-size:0.9rem;color:var(--accent);min-height:24px;">
+          Clique em Calcular ou escolha um atalho abaixo.
+        </div>
+
+        <div class="presets">
+          <button class="preset-btn" data-a="Sorvete" data-b="Gelo" data-c="Fogo">Sorvete − Gelo + Fogo</button>
+          <button class="preset-btn" data-a="Leão" data-b="Vulcão" data-c="Geleira">Leão − Vulcão + Geleira</button>
+          <button class="preset-btn" data-a="Gato" data-b="Formiga" data-c="Baleia">Gato − Formiga + Baleia</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Simulador de Tokenizador &amp; Floats</div>
+        <p class="card-desc">Digite uma frase para fatiar em tokens, IDs numéricos e barras de ponto flutuante.</p>
+
+        <div class="token-input-wrap">
+          <input type="text" id="phraseInput" value="O tubarão nada no gelo!" placeholder="Digite uma frase..." />
+          <button class="btn" id="tokenizeBtn">Tokenizar</button>
+        </div>
+
+        <div class="tokens-container" id="tokensContainer"></div>
+      </div>
+    </div>
+
+    <footer>
+      Desenvolvido para <strong>JJBRAIN</strong> • Laboratório Visual &amp; Sistemas
+    </footer>
+  </div>
+  <script>
+    const DICTIONARY = [
+      { word: "Sorvete",   vec: [-0.90, -0.80, -0.80, -0.90] },
+      { word: "Tubarão",   vec: [ 1.00, -0.45,  0.75,  1.00] },
+      { word: "Leão",      vec: [ 1.00,  0.50,  0.80,  1.00] },
+      { word: "Gato",      vec: [ 1.00,  0.30, -0.70,  0.20] },
+      { word: "Submarino", vec: [-1.00, -0.35,  0.80, -1.00] },
+      { word: "Sol",       vec: [-0.80,  1.00,  1.00,  1.00] },
+      { word: "Fogo",      vec: [-0.80,  0.90, -0.40,  0.50] },
+      { word: "Gelo",      vec: [-0.90, -0.90, -0.70,  0.85] },
+      { word: "Geleira",   vec: [-0.90, -0.90,  0.90,  1.00] },
+      { word: "Café",      vec: [-0.90,  0.80, -0.80, -0.75] },
+      { word: "Vulcão",    vec: [-0.80,  1.00,  0.90,  1.00] },
+      { word: "Baleia",    vec: [ 1.00, -0.55,  1.00,  1.00] },
+      { word: "Pinguim",   vec: [ 1.00, -0.85, -0.40,  1.00] },
+      { word: "Foguete",   vec: [-1.00,  0.85,  0.75, -1.00] },
+      { word: "Geladeira", vec: [-1.00, -0.70,  0.20, -1.00] },
+      { word: "Formiga",   vec: [ 1.00,  0.10, -1.00,  1.00] }
+    ];
+
+    const COLORS = ["#00f0ff", "#10b981", "#a855f7", "#f59e0b"];
+    const sliders = ["s1", "s2", "s3", "s4"].map(id => document.getElementById(id));
+    const valLabels = ["v1", "v2", "v3", "v4"].map(id => document.getElementById(id));
+    const radarCanvas = document.getElementById("radarCanvas");
+    const linesCanvas = document.getElementById("linesCanvas");
+
+    function formatNum(n) {
+      return (n >= 0 ? "+" : "") + n.toFixed(2);
+    }
+
+    function getCurrentVector() {
+      return sliders.map(s => parseFloat(s.value));
+    }
+
+    function setCurrentVector(vec) {
+      vec.forEach((val, i) => {
+        sliders[i].value = Math.max(-1, Math.min(1, val)).toFixed(2);
+      });
+      updateAll();
+    }
+
+    function cosineSimilarity(a, b) {
+      let dot = 0, magA = 0, magB = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        magA += a[i] * a[i];
+        magB += b[i] * b[i];
+      }
+      if (magA === 0 || magB === 0) return 0;
+      return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+    }
+
+    function getRankedMatches(targetVec) {
+      return DICTIONARY
+        .map(item => ({ word: item.word, vec: item.vec, score: cosineSimilarity(targetVec, item.vec) }))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function drawRadar(targetVec, topWord) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = radarCanvas.getBoundingClientRect();
+      radarCanvas.width = rect.width * dpr;
+      radarCanvas.height = rect.height * dpr;
+      const ctx = radarCanvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width, h = rect.height;
+      const cx = w / 2, cy = h / 2, pad = 32;
+      const rx = cx - pad, ry = cy - pad;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#161d2e";
+      ctx.lineWidth = 1;
+      for (let step = -0.5; step <= 0.5; step += 0.5) {
+        if (step === 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(cx + step * rx, pad);
+        ctx.lineTo(cx + step * rx, h - pad);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pad, cy - step * ry);
+        ctx.lineTo(w - pad, cy - step * ry);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#334155";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad, cy); ctx.lineTo(w - pad, cy);
+      ctx.moveTo(cx, pad); ctx.lineTo(cx, h - pad);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Quente (+1.0)", cx, 16);
+      ctx.fillText("Frio (-1.0)", cx, h - 10);
+      ctx.textAlign = "left";
+      ctx.fillText("Objeto (-1.0)", 8, cy - 6);
+      ctx.textAlign = "right";
+      ctx.fillText("Vivo (+1.0)", w - 8, cy - 6);
+
+      DICTIONARY.forEach(item => {
+        const px = cx + item.vec[0] * rx;
+        const py = cy - item.vec[1] * ry;
+        const isTop = item.word === topWord;
+
+        ctx.beginPath();
+        ctx.arc(px, py, isTop ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = isTop ? "#00f0ff" : "#475569";
+        ctx.fill();
+
+        ctx.fillStyle = isTop ? "#ffffff" : "#8b98b5";
+        ctx.font = isTop ? "bold 11px sans-serif" : "10px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(item.word, px + 7, py + 4);
+      });
+
+      const tx = cx + targetVec[0] * rx;
+      const ty = cy - targetVec[1] * ry;
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fill();
+    }
+
+    function drawParallelLines(targetVec) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = linesCanvas.getBoundingClientRect();
+      linesCanvas.width = rect.width * dpr;
+      linesCanvas.height = rect.height * dpr;
+      const ctx = linesCanvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width, h = rect.height;
+      const padX = 72, trackW = w - padX - 20;
+      const zeroX = padX + trackW / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#475569";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(zeroX, 14);
+      ctx.lineTo(zeroX, h - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("0.0 (Neutro)", zeroX, 11);
+
+      const names = ["Dim 1", "Dim 2", "Dim 3", "Dim 4"];
+      const rowH = (h - 26) / 4;
+
+      targetVec.forEach((val, i) => {
+        const y = 22 + i * rowH + rowH / 2;
+
+        ctx.fillStyle = COLORS[i];
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(names[i], 12, y + 4);
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(padX + trackW, y);
+        ctx.stroke();
+
+        const endX = zeroX + val * (trackW / 2);
+        ctx.strokeStyle = COLORS[i];
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(zeroX, y);
+        ctx.lineTo(endX, y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(endX, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      });
+    }
+
+    function updateAll() {
+      const vec = getCurrentVector();
+      vec.forEach((v, i) => { valLabels[i].textContent = formatNum(v); });
+
+      document.getElementById("vectorReadout").textContent =
+        `( ${vec.map(v => (v >= 0 ? "+" : "") + v.toFixed(3)).join(", ")} )`;
+
+      const top3 = getRankedMatches(vec).slice(0, 3);
+      const matchList = document.getElementById("matchList");
+      matchList.innerHTML = "";
+
+      top3.forEach((m, idx) => {
+        const pct = Math.max(0, Math.round(((m.score + 1) / 2) * 100));
+        const div = document.createElement("div");
+        div.className = "match-item" + (idx === 0 ? " top" : "");
+        div.innerHTML =
+          `<div class="match-top-row">` +
+            `<span><strong>${idx === 0 ? "🎯 " : ""}${m.word}</strong></span>` +
+            `<span class="match-score">cosseno: ${m.score.toFixed(3)}</span>` +
+          `</div>` +
+          `<div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+        matchList.appendChild(div);
+      });
+
+      drawRadar(vec, top3[0].word);
+      drawParallelLines(vec);
+    }
+
+    function initAlgebra() {
+      ["wordA", "wordB", "wordC"].forEach(id => {
+        const sel = document.getElementById(id);
+        DICTIONARY.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.word;
+          opt.textContent = item.word;
+          sel.appendChild(opt);
+        });
+      });
+
+      document.getElementById("wordA").value = "Sorvete";
+      document.getElementById("wordB").value = "Gelo";
+      document.getElementById("wordC").value = "Fogo";
+
+      document.getElementById("calcAlgebraBtn").addEventListener("click", runAlgebra);
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("wordA").value = btn.dataset.a;
+          document.getElementById("wordB").value = btn.dataset.b;
+          document.getElementById("wordC").value = btn.dataset.c;
+          runAlgebra();
+        });
+      });
+    }
+
+    function runAlgebra() {
+      const wA = document.getElementById("wordA").value;
+      const wB = document.getElementById("wordB").value;
+      const wC = document.getElementById("wordC").value;
+
+      const vA = DICTIONARY.find(d => d.word === wA).vec;
+      const vB = DICTIONARY.find(d => d.word === wB).vec;
+      const vC = DICTIONARY.find(d => d.word === wC).vec;
+
+      const res = vA.map((val, i) => Math.max(-1, Math.min(1, val - vB[i] + vC[i])));
+      setCurrentVector(res);
+
+      const best = getRankedMatches(res)[0];
+      document.getElementById("algebraResult").innerHTML =
+        `<strong>${wA} − ${wB} + ${wC}</strong> ≈ <span style="color:#00f0ff;font-weight:bold;">${best.word}</span> (${best.score.toFixed(3)})`;
+    }
+
+    function hashToken(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash);
+    }
+
+    function renderTokens() {
+      const text = document.getElementById("phraseInput").value.trim();
+      const container = document.getElementById("tokensContainer");
+      container.innerHTML = "";
+      if (!text) return;
+
+      const rawTokens = text.match(/[\wÀ-ÿ]+|[^\s\w]/g) || [];
+      const palette = ["#00f0ff", "#10b981", "#a855f7", "#f59e0b", "#38bdf8", "#ec4899"];
+
+      rawTokens.forEach(tok => {
+        const seed = hashToken(tok.toLowerCase());
+        const id = (seed % 8999) + 1000;
+        let stripesHtml = "";
+
+        for (let i = 0; i < 6; i++) {
+          const val = (((seed >> (i * 3)) & 15) / 15) * 0.85 + 0.15;
+          stripesHtml += `<div class="stripe" style="height:${Math.round(val * 100)}%;background:${palette[i]};"></div>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "token-card";
+        card.innerHTML =
+          `<div class="token-word">"${tok}"</div>` +
+          `<div class="token-id">ID #${id}</div>` +
+          `<div class="mini-stripes">${stripesHtml}</div>`;
+        container.appendChild(card);
+      });
+    }
+
+    sliders.forEach(s => s.addEventListener("input", updateAll));
+    window.addEventListener("resize", updateAll);
+    document.getElementById("tokenizeBtn").addEventListener("click", renderTokens);
+    document.getElementById("phraseInput").addEventListener("keyup", e => {
+      if (e.key === "Enter") renderTokens();
+    });
+
+    initAlgebra();
+    updateAll();
+    renderTokens();
+  </script>
+</body>
+</html>
