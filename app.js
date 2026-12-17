@@ -68,7 +68,14 @@ const experimentos = [
     categoria: "Geometria Espacial & Ótica",
     titulo: "Seção Transversal & Paralaxe",
     descricao: "Corte espacial em camadas profundas e distorção perspectiva com controle de ângulo."
-  }
+  },
+  {
+    arquivo: "neuralese.html",
+    area: "Dados & Sistemas",
+    categoria: "IA & Espaço Latente",
+    titulo: "Neuralês & Espaço Vetorial",
+    descricao: "Decodificador de vetores 
+  }     
 ];
 
 const grid = document.getElementById("gridExperimentos");
