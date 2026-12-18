@@ -321,6 +321,7 @@
     </footer>
   </div>
   <script>
+   
     // --- MÓDULO 1: ORDENAÇÃO ---
     const barsArena = document.getElementById("barsArena");
     const sortAlgo = document.getElementById("sortAlgo");
@@ -464,139 +465,118 @@
     });
 
     shuffleBtn.addEventListener("click", generateArray);
-
+   
     // --- MÓDULO 2: BUSCA LINEAR VS BINÁRIA ---
-        const sortBigO = document.getElementById("sortBigO");
+    const linearGrid = document.getElementById("linearGrid");
+    const binaryGrid = document.getElementById("binaryGrid");
+    const searchTarget = document.getElementById("searchTarget");
+    const runSearchBtn = document.getElementById("runSearchBtn");
+    const randomTargetBtn = document.getElementById("randomTargetBtn");
+    const linearStepsEl = document.getElementById("linearSteps");
+    const binaryStepsEl = document.getElementById("binarySteps");
 
-    sortAlgo.addEventListener("change", () => {
-      const val = sortAlgo.value;
-      if (val === "quick" || val === "merge") {
-        sortBigO.textContent = "Complexidade: O(n log n)";
-        sortBigO.style.color = "var(--c2)";
-      } else {
-        sortBigO.textContent = "Complexidade: O(n²)";
-        sortBigO.style.color = "var(--c3)";
-      }
-    });
+    const SORTED_LIST = Array.from({ length: 32 }, (_, i) => (i + 1) * 3 - 2);
+    let isSearching = false;
 
-    async function quickSort(low = 0, high = arrayData.length - 1) {
-      if (low < high) {
-        const pi = await partition(low, high);
-        await quickSort(low, pi - 1);
-        await quickSort(pi + 1, high);
-      }
-      if (low === 0 && high === arrayData.length - 1) {
-        renderBars([], [], arrayData.map((_, idx) => idx));
-      }
+    function initSearchGrids() {
+      [linearGrid, binaryGrid].forEach(grid => {
+        grid.innerHTML = "";
+        SORTED_LIST.forEach((num, idx) => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.textContent = num;
+          cell.dataset.idx = idx;
+          cell.addEventListener("click", () => {
+            if (!isSearching) {
+              searchTarget.value = num;
+              runRace();
+            }
+          });
+          grid.appendChild(cell);
+        });
+      });
     }
 
-    async function partition(low, high) {
-      const pivot = arrayData[high];
-      let i = low - 1;
-      for (let j = low; j < high; j++) {
-        comparisons++;
-        updateSortStats();
-        renderBars([j, high], [], []);
-        await sleep(Number(sortSpeed.value));
-
-        if (arrayData[j] < pivot) {
-          i++;
-          [arrayData[i], arrayData[j]] = [arrayData[j], arrayData[i]];
-          swaps++;
-          updateSortStats();
-          renderBars([], [i, j], []);
-          await sleep(Number(sortSpeed.value));
+    async function runLinearSearch(target) {
+      const cells = linearGrid.querySelectorAll(".cell");
+      let steps = 0;
+      for (let i = 0; i < SORTED_LIST.length; i++) {
+        steps++;
+        linearStepsEl.textContent = `Passos: ${steps}`;
+        cells[i].classList.add("active");
+        await sleep(110);
+        if (SORTED_LIST[i] === target) {
+          cells[i].classList.remove("active");
+          cells[i].classList.add("found");
+          linearStepsEl.textContent = `Encontrado em ${steps} passos!`;
+          return;
         }
+        cells[i].classList.remove("active");
+        cells[i].classList.add("dimmed");
       }
-      [arrayData[i + 1], arrayData[high]] = [arrayData[high], arrayData[i + 1]];
-      swaps++;
-      updateSortStats();
-      renderBars([], [i + 1, high], []);
-      await sleep(Number(sortSpeed.value));
-      return i + 1;
+      linearStepsEl.textContent = `Não encontrado (${steps} passos)`;
     }
 
-    async function mergeSort(left = 0, right = arrayData.length - 1) {
-      if (left >= right) return;
-      const mid = Math.floor((left + right) / 2);
-      await mergeSort(left, mid);
-      await mergeSort(mid + 1, right);
-      await merge(left, mid, right);
+    async function runBinarySearch(target) {
+      const cells = binaryGrid.querySelectorAll(".cell");
+      let left = 0;
+      let right = SORTED_LIST.length - 1;
+      let steps = 0;
 
-      if (left === 0 && right === arrayData.length - 1) {
-        renderBars([], [], arrayData.map((_, idx) => idx));
-      }
-    }
+      while (left <= right) {
+        steps++;
+        binaryStepsEl.textContent = `Passos: ${steps}`;
+        const mid = Math.floor((left + right) / 2);
 
-    async function merge(left, mid, right) {
-      const leftArr = arrayData.slice(left, mid + 1);
-      const rightArr = arrayData.slice(mid + 1, right + 1);
-      let i = 0, j = 0, k = left;
+        for (let i = 0; i < SORTED_LIST.length; i++) {
+          if (i < left || i > right) cells[i].classList.add("dimmed");
+        }
 
-      while (i < leftArr.length && j < rightArr.length) {
-        comparisons++;
-        updateSortStats();
-        renderBars([left + i, mid + 1 + j], [], []);
-        await sleep(Number(sortSpeed.value));
+        cells[mid].classList.add("active");
+        await sleep(360);
 
-        if (leftArr[i] <= rightArr[j]) {
-          arrayData[k] = leftArr[i];
-          i++;
+        if (SORTED_LIST[mid] === target) {
+          cells[mid].classList.remove("active");
+          cells[mid].classList.add("found");
+          binaryStepsEl.textContent = `Encontrado em ${steps} passos!`;
+          return;
+        }
+
+        cells[mid].classList.remove("active");
+        if (SORTED_LIST[mid] < target) {
+          for (let i = left; i <= mid; i++) cells[i].classList.add("dimmed");
+          left = mid + 1;
         } else {
-          arrayData[k] = rightArr[j];
-          j++;
+          for (let i = mid; i <= right; i++) cells[i].classList.add("dimmed");
+          right = mid - 1;
         }
-        swaps++;
-        updateSortStats();
-        renderBars([], [k], []);
-        await sleep(Number(sortSpeed.value));
-        k++;
       }
-
-      while (i < leftArr.length) {
-        arrayData[k] = leftArr[i];
-        swaps++;
-        updateSortStats();
-        renderBars([], [k], []);
-        await sleep(Number(sortSpeed.value));
-        i++; k++;
-      }
-
-      while (j < rightArr.length) {
-        arrayData[k] = rightArr[j];
-        swaps++;
-        updateSortStats();
-        renderBars([], [k], []);
-        await sleep(Number(sortSpeed.value));
-        j++; k++;
-      }
+      binaryStepsEl.textContent = `Não encontrado (${steps} passos)`;
     }
 
-    startSortBtn.addEventListener("click", async () => {
-      if (isSorting) return;
-      isSorting = true;
-      startSortBtn.disabled = true;
-      shuffleBtn.disabled = true;
-      comparisons = 0;
-      swaps = 0;
-      updateSortStats();
+    async function runRace() {
+      if (isSearching) return;
+      isSearching = true;
+      runSearchBtn.disabled = true;
+      initSearchGrids();
+      const target = Number(searchTarget.value);
+      await Promise.all([runLinearSearch(target), runBinarySearch(target)]);
+      isSearching = false;
+      runSearchBtn.disabled = false;
+    }
 
-      const algo = sortAlgo.value;
-      if (algo === "bubble") await bubbleSort();
-      if (algo === "selection") await selectionSort();
-      if (algo === "insertion") await insertionSort();
-      if (algo === "quick") await quickSort();
-      if (algo === "merge") await mergeSort();
-
-      isSorting = false;
-      startSortBtn.disabled = false;
-      shuffleBtn.disabled = false;
+    randomTargetBtn.addEventListener("click", () => {
+      if (isSearching) return;
+      const pick = SORTED_LIST[Math.floor(Math.random() * SORTED_LIST.length)];
+      searchTarget.value = pick;
+      runRace();
     });
 
-    shuffleBtn.addEventListener("click", generateArray);
+    runSearchBtn.addEventListener("click", runRace);
 
     generateArray();
     initSearchGrids();
   </script>
 </body>
 </html>
+
