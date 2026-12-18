@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árvore Binária de Busca (BST) | JJBRAIN</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171d2c;
+      --border: #232c42;
+      --text: #e6edf7;
+      --muted: #8b98b5;
+      --c1: #00f0ff;
+      --c2: #10b981;
+      --c3: #a855f7;
+      --c4: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c1);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; max-width: 660px; }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: monospace;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--c2);
+    }
+
+    .card-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    input[type="number"] {
+      width: 95px;
+      background: #090b10;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: var(--c1);
+      color: #05070a;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-search { background: var(--c4); color: #05070a; }
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .log-box {
+      font-family: monospace;
+      font-size: 0.82rem;
+      background: #06080c;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--c1);
+      margin-bottom: 14px;
+      min-height: 38px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; height: 370px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Dados &amp; Sistemas • Estruturas Hierárquicas</span>
+        <h1>Árvore Binária de Busca (BST)</h1>
+        <p class="subtitle">
+          Construa uma árvore hierárquica na memória onde valores menores ramificam à esquerda e maiores à direita, permitindo buscas em O(log n).
+        </p>
+      </div>
+      <a href="index.html" class="back-btn">← Voltar ao Laboratório</a>
+    </header>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Construtor &amp; Rastreador de Nós</span>
+        <span class="pill" id="treeStats">Nós: 7 | Altura: 3</span>
+      </div>
+      <p class="card-desc">
+        Insira novos números (1 a 99) ou busque um valor para ver o algoritmo decidir entre <strong>Esquerda (&lt;)</strong> e <strong>Direita (&gt;)</strong> a partir da Raiz.
+      </p>
+
+      <div class="controls-grid">
+        <input type="number" id="nodeInput" min="1" max="99" placeholder="1 a 99" />
+        <button class="btn" id="insertBtn">Inserir Nó</button>
+        <button class="btn btn-search" id="searchBtn">Buscar Nó</button>
+        <button class="btn-sec" id="randomBtn">+ Aleatório</button>
+        <button class="btn-sec" id="inorderBtn">Ler Em Ordem</button>
+        <button class="btn-sec" id="resetBtn">Resetar</button>
+      </div>
+
+      <div class="log-box" id="logBox">
+        Árvore inicial carregada com Raiz = 50. Insira ou busque um número!
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="treeCanvas"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#00f0ff;"></i>Raiz (Topo)</span>
+        <span><i class="dot" style="background:#38bdf8;"></i>Nó Padrão</span>
+        <span><i class="dot" style="background:#f59e0b;"></i>Visitado na Busca</span>
+        <span><i class="dot" style="background:#10b981;"></i>Alvo Encontrado</span>
+      </div>
+    </div>
+
+    <footer>
+      Desenvolvido para <strong>JJBRAIN</strong> • Laboratório Visual &amp; Sistemas
+    </footer>
+  </div>
+  <script>
+    class Node {
+      constructor(val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+      }
+    }
+
+    const canvas = document.getElementById("treeCanvas");
+    const logBox = document.getElementById("logBox");
+    const nodeInput = document.getElementById("nodeInput");
+    const treeStats = document.getElementById("treeStats");
+
+    let root = null;
+    let activeNode = null;
+    let foundNode = null;
+    let busy = false;
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function insertValue(val) {
+      const newNode = new Node(val);
+      if (!root) {
+        root = newNode;
+        return { ok: true, path: ["Raiz"] };
+      }
+      let curr = root;
+      const path = [curr.val];
+      while (true) {
+        if (val === curr.val) return { ok: false, path };
+        if (val < curr.val) {
+          if (!curr.left) {
+            curr.left = newNode;
+            path.push(`Esquerda(${val})`);
+            return { ok: true, path };
+          }
+          curr = curr.left;
+          path.push(curr.val);
+        } else {
+          if (!curr.right) {
+            curr.right = newNode;
+            path.push(`Direita(${val})`);
+            return { ok: true, path };
+          }
+          curr = curr.right;
+          path.push(curr.val);
+        }
+      }
+    }
+
+    function getHeight(node) {
+      if (!node) return 0;
+      return 1 + Math.max(getHeight(node.left), getHeight(node.right));
+    }
+
+    function countNodes(node) {
+      if (!node) return 0;
+      return 1 + countNodes(node.left) + countNodes(node.right);
+    }
+
+    function getInOrder(node, arr = []) {
+      if (!node) return arr;
+      getInOrder(node.left, arr);
+      arr.push(node.val);
+      getInOrder(node.right, arr);
+      return arr;
+    }
+
+    function updateStats() {
+      treeStats.textContent = `Nós: ${countNodes(root)} | Altura: ${getHeight(root)}`;
+    }
+
+    function drawTree() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!root) {
+        ctx.fillStyle = "#8b98b5";
+        ctx.font = "14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Árvore vazia. Insira um número acima para criar a Raiz.", w / 2, h / 2);
+        return;
+      }
+
+      const maxH = Math.max(getHeight(root), 3);
+      const levelGap = Math.min(72, (h - 70) / maxH);
+
+      function renderNode(node, x, y, offsetX, isRoot = false) {
+        if (!node) return;
+
+        if (node.left) {
+          const lx = x - offsetX;
+          const ly = y + levelGap;
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(lx, ly);
+          ctx.stroke();
+          renderNode(node.left, lx, ly, offsetX * 0.52, false);
+        }
+
+        if (node.right) {
+          const rx = x + offsetX;
+          const ry = y + levelGap;
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(rx, ry);
+          ctx.stroke();
+          renderNode(node.right, rx, ry, offsetX * 0.52, false);
+        }
+
+        let fill = "#171d2c";
+        let stroke = isRoot ? "#00f0ff" : "#38bdf8";
+        let textCol = "#ffffff";
+
+        if (node.val === activeNode) {
+          fill = "#f59e0b";
+          stroke = "#f59e0b";
+          textCol = "#05070a";
+        } else if (node.val === foundNode) {
+          fill = "#10b981";
+          stroke = "#10b981";
+          textCol = "#05070a";
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+
+        ctx.fillStyle = textCol;
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.val, x, y);
+      }
+
+      renderNode(root, w / 2, 42, w * 0.23, true);
+    }
+
+    function initDefaultTree() {
+      root = null;
+      activeNode = null;
+      foundNode = null;
+      [50, 30, 70, 20, 40, 60, 80].forEach(n => insertValue(n));
+      updateStats();
+      drawTree();
+    }
+
+    document.getElementById("insertBtn").addEventListener("click", () => {
+      if (busy) return;
+      const val = parseInt(nodeInput.value, 10);
+      if (isNaN(val) || val < 1 || val > 99) {
+        logBox.textContent = "⚠️ Digite um número válido entre 1 e 99.";
+        return;
+      }
+      if (getHeight(root) >= 5 && countNodes(root) >= 15) {
+        logBox.textContent = "⚠️ Limite visual atingido (5 níveis) para manter a leitura limpa no celular.";
+        return;
+      }
+      activeNode = null;
+      foundNode = val;
+      const res = insertValue(val);
+      if (!res.ok) {
+        logBox.textContent = `ℹ️ O valor ${val} já existe na árvore (BST não duplica chaves).`;
+        foundNode = val;
+      } else {
+        logBox.textContent = `✅ Inserido ${val} | Caminho: ${res.path.join(" → ")}`;
+      }
+      nodeInput.value = "";
+      updateStats();
+      drawTree();
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      if (busy) return;
+      const rand = Math.floor(Math.random() * 98) + 1;
+      nodeInput.value = rand;
+      document.getElementById("insertBtn").click();
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", async () => {
+      if (busy || !root) return;
+      const target = parseInt(nodeInput.value, 10);
+      if (isNaN(target)) {
+        logBox.textContent = "⚠️ Digite o número que deseja buscar na árvore.";
+        return;
+      }
+      busy = true;
+      foundNode = null;
+      let curr = root;
+      let steps = 0;
+
+      while (curr) {
+        steps++;
+        activeNode = curr.val;
+        drawTree();
+        logBox.textContent = `🔍 Passo ${steps}: comparando ${target} com nó ${curr.val}...`;
+        await sleep(520);
+
+        if (target === curr.val) {
+          activeNode = null;
+          foundNode = curr.val;
+          drawTree();
+          logBox.textContent = `🎯 Encontrado! O nó ${target} foi achado em apenas ${steps} passo(s).`;
+          busy = false;
+          return;
+        }
+        curr = target < curr.val ? curr.left : curr.right;
+      }
+
+      activeNode = null;
+      drawTree();
+      logBox.textContent = `❌ O valor ${target} não está na árvore (verificado em ${steps} passos).`;
+      busy = false;
+    });
+
+    document.getElementById("inorderBtn").addEventListener("click", () => {
+      if (busy || !root) return;
+      const sorted = getInOrder(root);
+      logBox.textContent = `📊 Percurso In-Order (Esquerda → Raiz → Direita): [ ${sorted.join(", ")} ]`;
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (busy) return;
+      initDefaultTree();
+      logBox.textContent = "🔄 Árvore resetada para os 7 nós iniciais.";
+    });
+
+    window.addEventListener("resize", drawTree);
+    initDefaultTree();
+  </script>
+</body>
+</html>
