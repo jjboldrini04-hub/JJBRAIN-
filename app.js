@@ -89,6 +89,13 @@ const experimentos = [
     categoria: "Estruturas Lineares • O(1)",
     titulo: "Pilha (LIFO) & Fila (FIFO)",
     descricao: "Simulação visual de controle de fluxo na memória com operações Push, Pop, Enqueue, Dequeue e ponteiros dinâmicos."
+  },
+  {
+    arquivo: "arvore.html",
+    area: "Dados & Sistemas",
+    categoria: "Estruturas Hierárquicas • O(log n)",
+    titulo: "Árvore Binária de Busca (BST)",
+    descricao: "Construtor visual de nós hierárquicos no Canvas com rastreamento de busca binária e percurso In-Order."
   }
 ];
 
