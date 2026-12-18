@@ -75,6 +75,13 @@ const experimentos = [
     categoria: "IA & Espaço Latente",
     titulo: "Neuralês & Espaço Vetorial",
     descricao: "Decodificador de vetores 4D, fronteiras positivo/negativo na origem, feixes paralelos e álgebra semântica."
+  },
+  {
+    arquivo: "algoritmos.html",
+    area: "Dados & Sistemas",
+    categoria: "Algoritmos & Big O",
+    titulo: "Algoritmos & Estruturas de Dados",
+    descricao: "Visualização passo a passo de ordenação de arrays e corrida de complexidade entre Busca Linear O(n) e Binária O(log n)."
   }
 ];
 
