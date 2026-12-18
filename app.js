@@ -82,6 +82,13 @@ const experimentos = [
     categoria: "Algoritmos & Big O",
     titulo: "Algoritmos & Estruturas de Dados",
     descricao: "Visualização passo a passo de ordenação de arrays e corrida de complexidade entre Busca Linear O(n) e Binária O(log n)."
+  },
+  {
+    arquivo: "estruturas.html",
+    area: "Dados & Sistemas",
+    categoria: "Estruturas Lineares • O(1)",
+    titulo: "Pilha (LIFO) & Fila (FIFO)",
+    descricao: "Simulação visual de controle de fluxo na memória com operações Push, Pop, Enqueue, Dequeue e ponteiros dinâmicos."
   }
 ];
 
