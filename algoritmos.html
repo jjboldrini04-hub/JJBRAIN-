@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algoritmos & Estruturas de Dados | JJBRAIN</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171d2c;
+      --border: #232c42;
+      --text: #e6edf7;
+      --muted: #8b98b5;
+      --c1: #00f0ff;
+      --c2: #10b981;
+      --c3: #f59e0b;
+      --c4: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c1);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; max-width: 640px; }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bigo-pill {
+      font-family: monospace;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--c3);
+    }
+
+    .card-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    select, input[type="number"] {
+      background: #090b10;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--c1);
+      color: #05070a;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #06080c;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      margin-bottom: 16px;
+    }
+
+    .stat-val { color: var(--c1); font-weight: 700; }
+
+    /* Arena de Barras (Sorting) */
+    .bars-arena {
+      height: 220px;
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 10px 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .bar-col {
+      flex: 1;
+      background: #334155;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.12s ease, background-color 0.1s ease;
+      position: relative;
+    }
+
+    .bar-col.comparing { background: var(--c3); }
+    .bar-col.swapping { background: var(--c4); }
+    .bar-col.sorted { background: var(--c2); }
+
+    /* Arena de Busca (Arrays) */
+    .search-box { margin-top: 12px; }
+    .search-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .array-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 5px;
+      background: #06080c;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .cell.dimmed { opacity: 0.22; }
+    .cell.active { background: var(--c3); color: #05070a; font-weight: 700; border-color: var(--c3); }
+    .cell.found { background: var(--c2); color: #05070a; font-weight: 700; border-color: var(--c2); transform: scale(1.08); }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Dados &amp; Sistemas • Ciência da Computação</span>
+        <h1>Algoritmos &amp; Estruturas de Dados</h1>
+        <p class="subtitle">
+          Visualização passo a passo de algoritmos de ordenação e comparação de complexidade Big O entre Busca Linear e Busca Binária.
+        </p>
+      </div>
+      <a href="index.html" class="back-btn">← Voltar ao Laboratório</a>
+    </header>
+
+    <div class="grid-main">
+      <!-- Módulo 1: Ordenação -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Visualizador de Ordenação (Arrays)</span>
+          <span class="bigo-pill" id="sortBigO">Complexidade: O(n²)</span>
+        </div>
+        <p class="card-desc">
+          Observe como cada algoritmo percorre a estrutura de dados comparando (<span style="color:var(--c3);">amarelo</span>) e trocando (<span style="color:var(--c4);">vermelho</span>) valores até ordenar (<span style="color:var(--c2);">verde</span>).
+        </p>
+
+        <div class="controls">
+          <select id="sortAlgo">
+            <option value="bubble">Bubble Sort (Bolha)</option>
+            <option value="selection">Selection Sort (Seleção)</option>
+            <option value="insertion">Insertion Sort (Inserção)</option>
+          </select>
+          <select id="sortSpeed">
+            <option value="90">Velocidade: Lenta (Didática)</option>
+            <option value="35" selected>Velocidade: Normal</option>
+            <option value="10">Velocidade: Rápida</option>
+          </select>
+          <button class="btn-sec" id="shuffleBtn">Embaralhar</button>
+          <button class="btn" id="startSortBtn">Ordenar Array</button>
+        </div>
+
+        <div class="stats-bar">
+          <span>Elementos (n): <span class="stat-val" id="statN">24</span></span>
+          <span>Comparações: <span class="stat-val" id="statComp">0</span></span>
+          <span>Trocas / Escritas: <span class="stat-val" id="statSwap">0</span></span>
+        </div>
+
+        <div class="bars-arena" id="barsArena"></div>
+      </div>
+
+      <!-- Módulo 2: Busca Linear vs Binária -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Corrida de Busca: O(n) vs. O(log n)</span>
+          <span class="bigo-pill">Array Ordenado (32 itens)</span>
+        </div>
+        <p class="card-desc">
+          Escolha um número alvo ou clique em uma célula para ver a Busca Linear testar um por um enquanto a Busca Binária descarta metade do vetor a cada passo.
+        </p>
+
+        <div class="controls">
+          <label style="font-size:0.84rem;color:var(--muted);">Alvo:</label>
+          <input type="number" id="searchTarget" value="73" style="width:90px;" />
+          <button class="btn-sec" id="randomTargetBtn">Sortear Alvo</button>
+          <button class="btn" id="runSearchBtn">Iniciar Corrida</button>
+        </div>
+
+        <div class="search-box">
+          <div class="search-label">
+            <span>Busca Linear — <span style="color:var(--c3);">O(n)</span></span>
+            <span id="linearSteps" style="font-family:monospace;color:var(--muted);">Passos: 0</span>
+          </div>
+          <div class="array-grid" id="linearGrid"></div>
+
+          <div class="search-label">
+            <span>Busca Binária — <span style="color:var(--c2);">O(log n)</span></span>
+            <span id="binarySteps" style="font-family:monospace;color:var(--muted);">Passos: 0</span>
+          </div>
+          <div class="array-grid" id="binaryGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Desenvolvido para <strong>JJBRAIN</strong> • Laboratório Visual &amp; Sistemas
+    </footer>
+  </div>
+  <script>
+    // --- MÓDULO 1: ORDENAÇÃO ---
+    const barsArena = document.getElementById("barsArena");
+    const sortAlgo = document.getElementById("sortAlgo");
+    const sortSpeed = document.getElementById("sortSpeed");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const startSortBtn = document.getElementById("startSortBtn");
+    const statComp = document.getElementById("statComp");
+    const statSwap = document.getElementById("statSwap");
+
+    let arrayData = [];
+    let isSorting = false;
+    let comparisons = 0;
+    let swaps = 0;
+    const ARRAY_SIZE = 24;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function generateArray() {
+      if (isSorting) return;
+      arrayData = [];
+      for (let i = 0; i < ARRAY_SIZE; i++) {
+        arrayData.push(Math.floor(Math.random() * 85) + 12);
+      }
+      comparisons = 0;
+      swaps = 0;
+      updateSortStats();
+      renderBars();
+    }
+
+    function updateSortStats() {
+      statComp.textContent = comparisons;
+      statSwap.textContent = swaps;
+    }
+
+    function renderBars(comparing = [], swapping = [], sortedIndices = []) {
+      barsArena.innerHTML = "";
+      arrayData.forEach((val, idx) => {
+        const bar = document.createElement("div");
+        bar.className = "bar-col";
+        bar.style.height = val + "%";
+        if (sortedIndices.includes(idx)) bar.classList.add("sorted");
+        if (comparing.includes(idx)) bar.classList.add("comparing");
+        if (swapping.includes(idx)) bar.classList.add("swapping");
+        barsArena.appendChild(bar);
+      });
+    }
+
+    async function bubbleSort() {
+      const n = arrayData.length;
+      const sorted = [];
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+          comparisons++;
+          updateSortStats();
+          renderBars([j, j + 1], [], sorted);
+          await sleep(Number(sortSpeed.value));
+
+          if (arrayData[j] > arrayData[j + 1]) {
+            [arrayData[j], arrayData[j + 1]] = [arrayData[j + 1], arrayData[j]];
+            swaps++;
+            updateSortStats();
+            renderBars([], [j, j + 1], sorted);
+            await sleep(Number(sortSpeed.value));
+          }
+        }
+        sorted.push(n - 1 - i);
+      }
+      sorted.push(0);
+      renderBars([], [], sorted);
+    }
+
+    async function selectionSort() {
+      const n = arrayData.length;
+      const sorted = [];
+      for (let i = 0; i < n; i++) {
+        let minIdx = i;
+        for (let j = i + 1; j < n; j++) {
+          comparisons++;
+          updateSortStats();
+          renderBars([minIdx, j], [], sorted);
+          await sleep(Number(sortSpeed.value));
+          if (arrayData[j] < arrayData[minIdx]) minIdx = j;
+        }
+        if (minIdx !== i) {
+          [arrayData[i], arrayData[minIdx]] = [arrayData[minIdx], arrayData[i]];
+          swaps++;
+          updateSortStats();
+          renderBars([], [i, minIdx], sorted);
+          await sleep(Number(sortSpeed.value));
+        }
+        sorted.push(i);
+      }
+      renderBars([], [], sorted);
+    }
+
+    async function insertionSort() {
+      const n = arrayData.length;
+      for (let i = 1; i < n; i++) {
+        let key = arrayData[i];
+        let j = i - 1;
+        while (j >= 0) {
+          comparisons++;
+          updateSortStats();
+          renderBars([j, j + 1], [], []);
+          await sleep(Number(sortSpeed.value));
+          if (arrayData[j] > key) {
+            arrayData[j + 1] = arrayData[j];
+            swaps++;
+            updateSortStats();
+            renderBars([], [j, j + 1], []);
+            await sleep(Number(sortSpeed.value));
+            j--;
+          } else {
+            break;
+          }
+        }
+        arrayData[j + 1] = key;
+      }
+      renderBars([], [], arrayData.map((_, idx) => idx));
+    }
+
+    startSortBtn.addEventListener("click", async () => {
+      if (isSorting) return;
+      isSorting = true;
+      startSortBtn.disabled = true;
+      shuffleBtn.disabled = true;
+      comparisons = 0;
+      swaps = 0;
+      updateSortStats();
+
+      const algo = sortAlgo.value;
+      if (algo === "bubble") await bubbleSort();
+      if (algo === "selection") await selectionSort();
+      if (algo === "insertion") await insertionSort();
+
+      isSorting = false;
+      startSortBtn.disabled = false;
+      shuffleBtn.disabled = false;
+    });
+
+    shuffleBtn.addEventListener("click", generateArray);
+
+    // --- MÓDULO 2: BUSCA LINEAR VS BINÁRIA ---
+    const linearGrid = document.getElementById("linearGrid");
+    const binaryGrid = document.getElementById("binaryGrid");
+    const searchTarget = document.getElementById("searchTarget");
+    const runSearchBtn = document.getElementById("runSearchBtn");
+    const randomTargetBtn = document.getElementById("randomTargetBtn");
+    const linearStepsEl = document.getElementById("linearSteps");
+    const binaryStepsEl = document.getElementById("binarySteps");
+
+    const SORTED_LIST = Array.from({ length: 32 }, (_, i) => (i + 1) * 3 - 2);
+    let isSearching = false;
+
+    function initSearchGrids() {
+      [linearGrid, binaryGrid].forEach(grid => {
+        grid.innerHTML = "";
+        SORTED_LIST.forEach((num, idx) => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.textContent = num;
+          cell.dataset.idx = idx;
+          cell.addEventListener("click", () => {
+            if (!isSearching) {
+              searchTarget.value = num;
+              runRace();
+            }
+          });
+          grid.appendChild(cell);
+        });
+      });
+    }
+
+    async function runLinearSearch(target) {
+      const cells = linearGrid.querySelectorAll(".cell");
+      let steps = 0;
+      for (let i = 0; i < SORTED_LIST.length; i++) {
+        steps++;
+        linearStepsEl.textContent = `Passos: ${steps}`;
+        cells[i].classList.add("active");
+        await sleep(110);
+        if (SORTED_LIST[i] === target) {
+          cells[i].classList.remove("active");
+          cells[i].classList.add("found");
+          linearStepsEl.textContent = `Encontrado em ${steps} passos!`;
+          return;
+        }
+        cells[i].classList.remove("active");
+        cells[i].classList.add("dimmed");
+      }
+      linearStepsEl.textContent = `Não encontrado (${steps} passos)`;
+    }
+
+    async function runBinarySearch(target) {
+      const cells = binaryGrid.querySelectorAll(".cell");
+      let left = 0;
+      let right = SORTED_LIST.length - 1;
+      let steps = 0;
+
+      while (left <= right) {
+        steps++;
+        binaryStepsEl.textContent = `Passos: ${steps}`;
+        const mid = Math.floor((left + right) / 2);
+
+        for (let i = 0; i < SORTED_LIST.length; i++) {
+          if (i < left || i > right) cells[i].classList.add("dimmed");
+        }
+
+        cells[mid].classList.add("active");
+        await sleep(360);
+
+        if (SORTED_LIST[mid] === target) {
+          cells[mid].classList.remove("active");
+          cells[mid].classList.add("found");
+          binaryStepsEl.textContent = `Encontrado em ${steps} passos!`;
+          return;
+        }
+
+        cells[mid].classList.remove("active");
+        if (SORTED_LIST[mid] < target) {
+          for (let i = left; i <= mid; i++) cells[i].classList.add("dimmed");
+          left = mid + 1;
+        } else {
+          for (let i = mid; i <= right; i++) cells[i].classList.add("dimmed");
+          right = mid - 1;
+        }
+      }
+      binaryStepsEl.textContent = `Não encontrado (${steps} passos)`;
+    }
+
+    async function runRace() {
+      if (isSearching) return;
+      isSearching = true;
+      runSearchBtn.disabled = true;
+      initSearchGrids();
+      const target = Number(searchTarget.value);
+      await Promise.all([runLinearSearch(target), runBinarySearch(target)]);
+      isSearching = false;
+      runSearchBtn.disabled = false;
+    }
+
+    randomTargetBtn.addEventListener("click", () => {
+      if (isSearching) return;
+      const pick = SORTED_LIST[Math.floor(Math.random() * SORTED_LIST.length)];
+      searchTarget.value = pick;
+      runRace();
+    });
+
+    runSearchBtn.addEventListener("click", runRace);
+
+    generateArray();
+    initSearchGrids();
+  </script>
+</body>
+</html>
