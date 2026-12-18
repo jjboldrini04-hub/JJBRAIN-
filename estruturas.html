@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilha (LIFO) & Fila (FIFO) | JJBRAIN</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171d2c;
+      --border: #232c42;
+      --text: #e6edf7;
+      --muted: #8b98b5;
+      --c1: #00f0ff;
+      --c2: #10b981;
+      --c3: #a855f7;
+      --c4: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c1);
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.65rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; max-width: 640px; }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: monospace;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--c1);
+    }
+
+    .card-desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 110px;
+      background: #090b10;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--c1);
+      color: #05070a;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-pop { background: var(--danger); color: #ffffff; }
+    .btn-sec {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .log-box {
+      font-family: monospace;
+      font-size: 0.8rem;
+      background: #06080c;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--c4);
+      margin-bottom: 14px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Arena Pilha (Vertical LIFO) */
+    .stack-well {
+      height: 290px;
+      background: #06080c;
+      border: 2px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 7px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .stack-item {
+      background: var(--surface-2);
+      border: 1px solid var(--c3);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: popIn 0.2s ease;
+    }
+
+    .stack-item.top-item {
+      border-color: var(--c1);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .tag-pointer {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--c1);
+      color: #05070a;
+      font-weight: 700;
+    }
+
+    /* Arena Fila (Horizontal FIFO) */
+    .queue-pipe {
+      min-height: 140px;
+      background: #06080c;
+      border-top: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      padding: 16px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 30px;
+    }
+
+    .queue-item {
+      min-width: 86px;
+      background: var(--surface-2);
+      border: 1px solid var(--c2);
+      padding: 12px 10px;
+      border-radius: 9px;
+      text-align: center;
+      font-family: monospace;
+      font-weight: 600;
+      font-size: 0.88rem;
+      position: relative;
+      animation: popIn 0.2s ease;
+    }
+
+    .queue-badge {
+      display: block;
+      font-size: 0.66rem;
+      margin-top: 5px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .q-front { background: var(--c2); color: #05070a; }
+    .q-rear { background: var(--c4); color: #05070a; }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      width: 100%;
+      margin: auto;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Dados &amp; Sistemas • Estruturas Lineares</span>
+        <h1>Pilha (LIFO) &amp; Fila (FIFO)</h1>
+        <p class="subtitle">
+          Simulador interativo de controle de fluxo na memória em tempo constante O(1), com ponteiros dinâmicos de Topo, Frente e Fim.
+        </p>
+      </div>
+      <a href="index.html" class="back-btn">← Voltar ao Laboratório</a>
+    </header>
+
+    <div class="grid-main">
+      <!-- Módulo 1: Pilha (Stack - LIFO) -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Pilha (Stack) — LIFO</span>
+          <span class="pill">O(1) • Último Entra, Primeiro Sai</span>
+        </div>
+        <p class="card-desc">
+          Novos blocos entram apenas pelo topo (<strong>Push</strong>) e só o bloco do topo pode ser removido (<strong>Pop</strong>). Máximo: 6 itens.
+        </p>
+
+        <div class="controls">
+          <input type="text" id="stackInput" placeholder="Ex: Tarefa A" maxlength="14" />
+          <button class="btn" id="pushBtn">Push (+)</button>
+          <button class="btn btn-pop" id="popBtn">Pop (−)</button>
+          <button class="btn-sec" id="peekBtn">Peek</button>
+        </div>
+
+        <div class="log-box" id="stackLog">Pronto. Insira ou remova itens no topo da pilha.</div>
+
+        <div style="text-align:center;font-size:0.74rem;color:var(--muted);margin-bottom:4px;font-family:monospace;">
+          ↓ ENTRADA E SAÍDA APENAS PELO TOPO ↓
+        </div>
+        <div class="stack-well" id="stackWell"></div>
+      </div>
+
+      <!-- Módulo 2: Fila (Queue - FIFO) -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Fila (Queue) — FIFO</span>
+          <span class="pill" style="color:var(--c2);">O(1) • Primeiro Entra, Primeiro Sai</span>
+        </div>
+        <p class="card-desc">
+          Novos elementos entram no final da fila (<strong>Enqueue</strong>) e são atendidos pela frente (<strong>Dequeue</strong>). Máximo: 6 itens.
+        </p>
+
+        <div class="controls">
+          <input type="text" id="queueInput" placeholder="Ex: Cliente 1" maxlength="14" />
+          <button class="btn" style="background:var(--c2);" id="enqueueBtn">Enqueue (+)</button>
+          <button class="btn btn-pop" id="dequeueBtn">Dequeue (−)</button>
+          <button class="btn-sec" id="clearQueueBtn">Limpar</button>
+        </div>
+
+        <div class="log-box" id="queueLog">Pronto. Novos itens entram à direita e saem pela esquerda.</div>
+
+        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);font-family:monospace;margin-top:16px;">
+          <span>← SAÍDA (FRENTE)</span>
+          <span>ENTRADA (FIM) →</span>
+        </div>
+        <div class="queue-pipe" id="queuePipe"></div>
+      </div>
+    </div>
+
+    <footer>
+      Desenvolvido para <strong>JJBRAIN</strong> • Laboratório Visual &amp; Sistemas
+    </footer>
+  </div>
+  <script>
+    // --- PILHA (STACK - LIFO) ---
+    const stackWell = document.getElementById("stackWell");
+    const stackInput = document.getElementById("stackInput");
+    const stackLog = document.getElementById("stackLog");
+    let stack = ["Base #1", "Função #2", "Chamada #3"];
+    let stackCounter = 4;
+    const MAX_CAP = 6;
+
+    function renderStack() {
+      stackWell.innerHTML = "";
+      if (stack.length === 0) {
+        stackWell.innerHTML = `<div class="empty-msg">Pilha vazia (Stack Underflow se tentar Pop)</div>`;
+        return;
+      }
+
+      stack.forEach((item, idx) => {
+        const isTop = idx === stack.length - 1;
+        const div = document.createElement("div");
+        div.className = "stack-item" + (isTop ? " top-item" : "");
+        div.innerHTML = `
+          <span>[${idx}] ${item}</span>
+          ${isTop ? '<span class="tag-pointer">← TOPO</span>' : ''}
+        `;
+        stackWell.appendChild(div);
+      });
+    }
+
+    document.getElementById("pushBtn").addEventListener("click", () => {
+      if (stack.length >= MAX_CAP) {
+        stackLog.textContent = "⚠️ Stack Overflow! A pilha atingiu o limite de 6 blocos.";
+        stackLog.style.color = "var(--danger)";
+        return;
+      }
+      const val = stackInput.value.trim() || `Bloco #${stackCounter++}`;
+      stack.push(val);
+      stackInput.value = "";
+      stackLog.textContent = `✅ PUSH("${val}") -> Inserido no topo em O(1).`;
+      stackLog.style.color = "var(--c1)";
+      renderStack();
+    });
+
+    document.getElementById("popBtn").addEventListener("click", () => {
+      if (stack.length === 0) {
+        stackLog.textContent = "⚠️ Stack Underflow! Não há nada no topo para remover.";
+        stackLog.style.color = "var(--danger)";
+        return;
+      }
+      const removed = stack.pop();
+      stackLog.textContent = `🗑️ POP() -> "${removed}" saiu do topo em O(1).`;
+      stackLog.style.color = "var(--c4)";
+      renderStack();
+    });
+
+    document.getElementById("peekBtn").addEventListener("click", () => {
+      if (stack.length === 0) {
+        stackLog.textContent = "👀 PEEK() -> Pilha vazia (null).";
+        return;
+      }
+      const top = stack[stack.length - 1];
+      stackLog.textContent = `👀 PEEK() -> O topo atual é "${top}" (sem remover).`;
+      stackLog.style.color = "var(--c3)";
+    });
+
+    // --- FILA (QUEUE - FIFO) ---
+    const queuePipe = document.getElementById("queuePipe");
+    const queueInput = document.getElementById("queueInput");
+    const queueLog = document.getElementById("queueLog");
+    let queue = ["Req #1", "Req #2", "Req #3"];
+    let queueCounter = 4;
+
+    function renderQueue() {
+      queuePipe.innerHTML = "";
+      if (queue.length === 0) {
+        queuePipe.innerHTML = `<div class="empty-msg">Fila vazia (aguardando Enqueue)</div>`;
+        return;
+      }
+
+      queue.forEach((item, idx) => {
+        const isFront = idx === 0;
+        const isRear = idx === queue.length - 1;
+        let badges = "";
+        if (isFront) badges += `<span class="queue-badge q-front">FRENTE</span>`;
+        if (isRear) badges += `<span class="queue-badge q-rear">FIM</span>`;
+
+        const div = document.createElement("div");
+        div.className = "queue-item";
+        div.innerHTML = `<div>${item}</div>${badges}`;
+        queuePipe.appendChild(div);
+      });
+    }
+
+    document.getElementById("enqueueBtn").addEventListener("click", () => {
+      if (queue.length >= MAX_CAP) {
+        queueLog.textContent = "⚠️ Fila cheia! Limite de 6 elementos atingido.";
+        queueLog.style.color = "var(--danger)";
+        return;
+      }
+      const val = queueInput.value.trim() || `Req #${queueCounter++}`;
+      queue.push(val);
+      queueInput.value = "";
+      queueLog.textContent = `✅ ENQUEUE("${val}") -> Entrou no FIM da fila em O(1).`;
+      queueLog.style.color = "var(--c2)";
+      renderQueue();
+    });
+
+    document.getElementById("dequeueBtn").addEventListener("click", () => {
+      if (queue.length === 0) {
+        queueLog.textContent = "⚠️ Fila vazia! Nenhum elemento na frente para atender.";
+        queueLog.style.color = "var(--danger)";
+        return;
+      }
+      const served = queue.shift();
+      queueLog.textContent = `🚀 DEQUEUE() -> "${served}" saiu pela FRENTE em O(1).`;
+      queueLog.style.color = "var(--c4)";
+      renderQueue();
+    });
+
+    document.getElementById("clearQueueBtn").addEventListener("click", () => {
+      queue = [];
+      queueLog.textContent = "🧹 Fila esvaziada.";
+      queueLog.style.color = "var(--muted)";
+      renderQueue();
+    });
+
+    renderStack();
+    renderQueue();
+  </script>
+</body>
+</html>
