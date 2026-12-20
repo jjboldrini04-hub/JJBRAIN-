@@ -157,4 +157,113 @@ filtrosContainer.addEventListener("click", (evento) => {
 
 renderizarCards(experimentos);
 
+// ==========================================
+// ANIMAÇÃO HERO: GRADE CIBERNÉTICA + CÉREBRO
+// ==========================================
+const canvas = document.getElementById("brainCanvas");
+
+if (canvas) {
+  const ctx = canvas.getContext("2d");
+  const heroContent = document.getElementById("heroContent");
+
+  let width, height;
+  function resize() {
+    width = canvas.width = canvas.offsetWidth;
+    height = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function gerarPontosCerebro(qtd) {
+    const pontos = [];
+    for (let i = 0; i < qtd; i++) {
+      const angulo = Math.random() * Math.PI * 2;
+      const raio = Math.sqrt(Math.random());
+      let x = Math.cos(angulo) * raio * 150;
+      let y = Math.sin(angulo) * raio * 110;
+      if (y > 40) x *= 0.85;
+      pontos.push({
+        x: Math.random() * width,
+        y: height + Math.random() * 200,
+        targetX: x,
+        targetY: y,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: -1.5 - Math.random() * 2
+      });
+    }
+    return pontos;
+  }
+
+  const particulas = gerarPontosCerebro(110);
+  let gradeOffset = 0;
+  let inicio = Date.now();
+  let cerebroFormado = false;
+
+  function animar() {
+    const tempo = (Date.now() - inicio) / 1000;
+    ctx.fillStyle = "rgba(5, 8, 7, 0.25)";
+    ctx.fillRect(0, 0, width, height);
+
+    gradeOffset = (gradeOffset - 1.2) % 40;
+    ctx.strokeStyle = "rgba(0, 255, 136, 0.08)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < width; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = gradeOffset; y < height; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+
+    const centroX = width / 2;
+    const centroY = height / 2 - 20;
+
+    particulas.forEach((p, i) => {
+      if (tempo < 2.5) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < 0) p.y = height;
+      } else {
+        const destX = centroX + p.targetX;
+        const destY = centroY + p.targetY + Math.sin(tempo * 2 + i) * 3;
+        p.x += (destX - p.x) * 0.05;
+        p.y += (destY - p.y) * 0.05;
+      }
+
+      ctx.fillStyle = "#00ff88";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = i + 1; j < particulas.length; j++) {
+        const p2 = particulas[j];
+        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+        if (dist < 65) {
+          ctx.strokeStyle = `rgba(0, 255, 136, ${1 - dist / 65})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+    });
+
+    if (tempo > 3.5 && !cerebroFormado) {
+      cerebroFormado = true;
+      heroContent.classList.add("visivel");
+    }
+
+    requestAnimationFrame(animar);
+  }
+
+  animar();
+}
+
+
 
