@@ -156,7 +156,7 @@ filtrosContainer.addEventListener("click", (evento) => {
 });
 
 renderizarCards(experimentos);
-  
+
 // ==========================================
 // ANIMAÇÃO HERO: GRADE CIBERNÉTICA + CÉREBRO
 // ==========================================
@@ -177,7 +177,6 @@ if (canvas) {
 
   function gerarPontosCerebro(qtd) {
     const pontos = [];
-    // Tamanho equilibrado para caber inteiro na tela do celular e do PC
     const escala = Math.min(width, height) * 0.34;
     const anguloAureo = Math.PI * (3 - Math.sqrt(5));
 
@@ -189,13 +188,11 @@ if (canvas) {
         const totalCortex = Math.floor(qtd * 0.86);
         const proporcao = i / totalCortex;
         const angulo = i * anguloAureo;
-        // Preenche do centro (0.05) até a borda (1.0) sem deixar buraco vazio no meio
         const raio = Math.sqrt(proporcao);
 
         x = Math.cos(angulo) * raio;
         y = Math.sin(angulo) * raio * 0.78;
 
-        // Curvatura frontal (testa à esquerda) e base achatada
         if (y > 0.12) {
           y *= 0.42;
         }
@@ -203,12 +200,10 @@ if (canvas) {
           y -= 0.08 * Math.abs(x);
         }
 
-        // Ondulações dos giros cerebrais
         const sulco = 1 + 0.05 * Math.sin(angulo * 6 + raio * 4);
         x *= sulco * escala;
         y *= sulco * escala;
       } else {
-        // Cerebelo na parte inferior direita
         const idxCerebelo = i - Math.floor(qtd * 0.86);
         const totalCerebelo = qtd - Math.floor(qtd * 0.86);
         const angulo = idxCerebelo * anguloAureo;
@@ -266,7 +261,6 @@ if (canvas) {
     }
 
     const centroX = width / 2;
-    // Posiciona o cérebro levemente acima do título para emoldurar o topo
     const centroY = height / 2 - 45;
 
     particulas.forEach((p, i) => {
@@ -289,7 +283,6 @@ if (canvas) {
       for (let j = i + 1; j < particulas.length; j++) {
         const p2 = particulas[j];
         const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        // Distância menor (48px) evita virar um borrão verde sólido
         if (dist < 48) {
           ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - dist / 48) * 0.65})`;
           ctx.lineWidth = 0.75;
@@ -311,6 +304,7 @@ if (canvas) {
 
   animar();
 }
+
 
 
 
