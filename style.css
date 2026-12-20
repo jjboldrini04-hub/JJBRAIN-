@@ -1,11 +1,11 @@
 :root {
-  --bg: #051812;
-  --surface: #0b2920;
-  --surface-hover: #12163c;
+  --bg: #09090b;
+  --surface: #0f172a;
+  --surface-hover: #18181b;
   --border: #1e444d;
   --primary: #ef4444;
   --cyan: #4da0c4;
-  --indigo: #04093b;
+  --indigo: #10b981;
   --accent: #732c09;
   --text: #f8fafc;
   --muted: #cbd5e1;
