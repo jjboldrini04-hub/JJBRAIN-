@@ -1,12 +1,12 @@
 :root {
   --bg: #09090b;
   --surface: #0f172a;
-  --surface-hover: #0a2618; /* Ajustado para não cegar o texto branco no hover */
+  --surface-hover: #0a2618;
   --border: #1e444d;
   --primary: #ef4444;
   --cyan: #00ff88;
   --indigo: #10b981;
-  --accent: #00ff88; /* Destaque verde cibernético nas tags dos cards */
+  --accent: #00ff88;
   --text: #f8fafc;
   --muted: #cbd5e1;
 }
@@ -97,21 +97,6 @@ body {
   color: #f8fafc;
   font-size: 1.15rem;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-  margin-bottom: 2rem;
-}
-
-.hero-overlay-content h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  color: var(--text);
-  -webkit-text-fill-color: var(--text); /* Evita ficar transparente */
-  letter-spacing: 4px;
-  text-shadow: 0 0 25px rgba(0, 255, 136, 0.5);
-  margin: 0.5rem 0;
-}
-
-.hero-overlay-content p {
-  color: var(--muted);
-  font-size: 1.15rem;
   margin-bottom: 2rem;
 }
 
