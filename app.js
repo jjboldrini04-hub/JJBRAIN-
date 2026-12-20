@@ -165,6 +165,7 @@ const canvas = document.getElementById("brainCanvas");
 if (canvas) {
   const ctx = canvas.getContext("2d");
   const heroContent = document.getElementById("heroContent");
+  const btnRepetir = document.getElementById("btnRepetir");
 
   let width, height;
   function resize() {
@@ -194,10 +195,19 @@ if (canvas) {
     return pontos;
   }
 
-  const particulas = gerarPontosCerebro(110);
+  let particulas = gerarPontosCerebro(110);
   let gradeOffset = 0;
   let inicio = Date.now();
   let cerebroFormado = false;
+
+  if (btnRepetir) {
+    btnRepetir.addEventListener("click", () => {
+      particulas = gerarPontosCerebro(110);
+      inicio = Date.now();
+      cerebroFormado = false;
+      heroContent.classList.remove("visivel");
+    });
+  }
 
   function animar() {
     const tempo = (Date.now() - inicio) / 1000;
@@ -264,6 +274,7 @@ if (canvas) {
 
   animar();
 }
+
 
 
 
