@@ -153,7 +153,10 @@ filtrosContainer.addEventListener("click", (evento) => {
 
   areaAtual = botao.dataset.area;
   aplicarFiltros();
+});
 
+renderizarCards(experimentos);
+  
 // ==========================================
 // ANIMAÇÃO HERO: GRADE CIBERNÉTICA + CÉREBRO
 // ==========================================
