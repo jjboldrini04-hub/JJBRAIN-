@@ -175,14 +175,49 @@ if (canvas) {
   window.addEventListener("resize", resize);
   resize();
 
+ 
   function gerarPontosCerebro(qtd) {
     const pontos = [];
+    const escala = Math.min(width, height) * 0.28;
+    const anguloAureo = Math.PI * (3 - Math.sqrt(5)); // Distribuição simétrica e sempre igual
+
     for (let i = 0; i < qtd; i++) {
-      const angulo = Math.random() * Math.PI * 2;
-      const raio = Math.sqrt(Math.random());
-      let x = Math.cos(angulo) * raio * 150;
-      let y = Math.sin(angulo) * raio * 110;
-      if (y > 40) x *= 0.85;
+      const ehCerebelo = i >= Math.floor(qtd * 0.85);
+      let x, y;
+
+      if (!ehCerebelo) {
+        const totalCortex = Math.floor(qtd * 0.85);
+        const proporcao = i / totalCortex;
+        const angulo = i * anguloAureo;
+        // Mistura contorno externo fixo (primeiros 40 pontos) com preenchimento uniforme
+        const raio = i < 40 ? 0.96 : 0.35 + Math.sqrt(proporcao) * 0.58;
+
+        x = Math.cos(angulo) * raio;
+        y = Math.sin(angulo) * raio * 0.72;
+
+        // Base inferior achatada
+        if (y > 0.15) {
+          y *= 0.45;
+        }
+        // Curvatura frontal (lobo frontal)
+        if (x < 0) {
+          y -= 0.06 * Math.abs(x);
+        }
+        // Sulcos cerebrais fixos na borda
+        const sulco = 1 + 0.06 * Math.sin(angulo * 7);
+        x *= sulco * escala;
+        y *= sulco * escala;
+      } else {
+        // Cerebelo fixo na base direita
+        const idxCerebelo = i - Math.floor(qtd * 0.85);
+        const totalCerebelo = qtd - Math.floor(qtd * 0.85);
+        const angulo = idxCerebelo * anguloAureo;
+        const raio = (0.3 + Math.sqrt(idxCerebelo / totalCerebelo) * 0.7) * 0.32;
+
+        x = (0.42 + Math.cos(angulo) * raio) * escala;
+        y = (0.36 + Math.sin(angulo) * raio * 0.75) * escala;
+      }
+
       pontos.push({
         x: Math.random() * width,
         y: height + Math.random() * 200,
