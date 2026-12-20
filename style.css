@@ -54,7 +54,7 @@ body {
   position: absolute;
   bottom: 18px;
   right: 18px;
-  z-index: 3;
+  z-index: 50;
   background: rgba(11, 20, 16, 0.75);
   color: var(--muted);
   border: 1px solid var(--border);
