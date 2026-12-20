@@ -153,9 +153,6 @@ filtrosContainer.addEventListener("click", (evento) => {
 
   areaAtual = botao.dataset.area;
   aplicarFiltros();
-});
-
-renderizarCards(experimentos);
 
 // ==========================================
 // ANIMAÇÃO HERO: GRADE CIBERNÉTICA + CÉREBRO
@@ -175,47 +172,47 @@ if (canvas) {
   window.addEventListener("resize", resize);
   resize();
 
- 
   function gerarPontosCerebro(qtd) {
     const pontos = [];
-    const escala = Math.min(width, height) * 0.28;
-    const anguloAureo = Math.PI * (3 - Math.sqrt(5)); // Distribuição simétrica e sempre igual
+    // Tamanho equilibrado para caber inteiro na tela do celular e do PC
+    const escala = Math.min(width, height) * 0.34;
+    const anguloAureo = Math.PI * (3 - Math.sqrt(5));
 
     for (let i = 0; i < qtd; i++) {
-      const ehCerebelo = i >= Math.floor(qtd * 0.85);
+      const ehCerebelo = i >= Math.floor(qtd * 0.86);
       let x, y;
 
       if (!ehCerebelo) {
-        const totalCortex = Math.floor(qtd * 0.85);
+        const totalCortex = Math.floor(qtd * 0.86);
         const proporcao = i / totalCortex;
         const angulo = i * anguloAureo;
-        // Mistura contorno externo fixo (primeiros 40 pontos) com preenchimento uniforme
-        const raio = i < 40 ? 0.96 : 0.35 + Math.sqrt(proporcao) * 0.58;
+        // Preenche do centro (0.05) até a borda (1.0) sem deixar buraco vazio no meio
+        const raio = Math.sqrt(proporcao);
 
         x = Math.cos(angulo) * raio;
-        y = Math.sin(angulo) * raio * 0.72;
+        y = Math.sin(angulo) * raio * 0.78;
 
-        // Base inferior achatada
-        if (y > 0.15) {
-          y *= 0.45;
+        // Curvatura frontal (testa à esquerda) e base achatada
+        if (y > 0.12) {
+          y *= 0.42;
         }
-        // Curvatura frontal (lobo frontal)
-        if (x < 0) {
-          y -= 0.06 * Math.abs(x);
+        if (x < 0 && y > -0.2) {
+          y -= 0.08 * Math.abs(x);
         }
-        // Sulcos cerebrais fixos na borda
-        const sulco = 1 + 0.06 * Math.sin(angulo * 7);
+
+        // Ondulações dos giros cerebrais
+        const sulco = 1 + 0.05 * Math.sin(angulo * 6 + raio * 4);
         x *= sulco * escala;
         y *= sulco * escala;
       } else {
-        // Cerebelo fixo na base direita
-        const idxCerebelo = i - Math.floor(qtd * 0.85);
-        const totalCerebelo = qtd - Math.floor(qtd * 0.85);
+        // Cerebelo na parte inferior direita
+        const idxCerebelo = i - Math.floor(qtd * 0.86);
+        const totalCerebelo = qtd - Math.floor(qtd * 0.86);
         const angulo = idxCerebelo * anguloAureo;
-        const raio = (0.3 + Math.sqrt(idxCerebelo / totalCerebelo) * 0.7) * 0.32;
+        const raio = Math.sqrt(idxCerebelo / totalCerebelo) * 0.30;
 
-        x = (0.42 + Math.cos(angulo) * raio) * escala;
-        y = (0.36 + Math.sin(angulo) * raio * 0.75) * escala;
+        x = (0.44 + Math.cos(angulo) * raio) * escala;
+        y = (0.34 + Math.sin(angulo) * raio * 0.75) * escala;
       }
 
       pontos.push({
@@ -230,14 +227,14 @@ if (canvas) {
     return pontos;
   }
 
-  let particulas = gerarPontosCerebro(110);
+  let particulas = gerarPontosCerebro(120);
   let gradeOffset = 0;
   let inicio = Date.now();
   let cerebroFormado = false;
 
   if (btnRepetir) {
     btnRepetir.addEventListener("click", () => {
-      particulas = gerarPontosCerebro(110);
+      particulas = gerarPontosCerebro(120);
       inicio = Date.now();
       cerebroFormado = false;
       heroContent.classList.remove("visivel");
@@ -246,7 +243,7 @@ if (canvas) {
 
   function animar() {
     const tempo = (Date.now() - inicio) / 1000;
-    ctx.fillStyle = "rgba(5, 8, 7, 0.25)";
+    ctx.fillStyle = "rgba(5, 8, 7, 0.28)";
     ctx.fillRect(0, 0, width, height);
 
     gradeOffset = (gradeOffset - 1.2) % 40;
@@ -266,7 +263,8 @@ if (canvas) {
     }
 
     const centroX = width / 2;
-    const centroY = height / 2 - 20;
+    // Posiciona o cérebro levemente acima do título para emoldurar o topo
+    const centroY = height / 2 - 45;
 
     particulas.forEach((p, i) => {
       if (tempo < 2.5) {
@@ -275,22 +273,23 @@ if (canvas) {
         if (p.y < 0) p.y = height;
       } else {
         const destX = centroX + p.targetX;
-        const destY = centroY + p.targetY + Math.sin(tempo * 2 + i) * 3;
-        p.x += (destX - p.x) * 0.05;
-        p.y += (destY - p.y) * 0.05;
+        const destY = centroY + p.targetY + Math.sin(tempo * 2 + i) * 2;
+        p.x += (destX - p.x) * 0.06;
+        p.y += (destY - p.y) * 0.06;
       }
 
       ctx.fillStyle = "#00ff88";
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
       ctx.fill();
 
       for (let j = i + 1; j < particulas.length; j++) {
         const p2 = particulas[j];
         const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        if (dist < 65) {
-          ctx.strokeStyle = `rgba(0, 255, 136, ${1 - dist / 65})`;
-          ctx.lineWidth = 0.8;
+        // Distância menor (48px) evita virar um borrão verde sólido
+        if (dist < 48) {
+          ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - dist / 48) * 0.65})`;
+          ctx.lineWidth = 0.75;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
@@ -309,6 +308,7 @@ if (canvas) {
 
   animar();
 }
+
 
 
 
