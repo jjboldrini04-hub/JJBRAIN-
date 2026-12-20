@@ -94,7 +94,68 @@
     }
   </style>
 </head>
-<body>
+<style id="jjbrain-theme-override">
+  :root {
+    --bg: #050807 !important;
+    --surface: #0b1410 !important;
+    --surface-hover: #10241b !important;
+    --border: #164e38 !important;
+    --primary: #00ff88 !important;
+    --electric: #38bdf8 !important;
+    --alert: #ff5555 !important;
+    --text: #f8fafc !important;
+    --muted: #94a3b8 !important;
+  }
+
+  body {
+    background-color: #050807 !important;
+    color: #f8fafc !important;
+  }
+
+  /* Painéis, caixas de controle e cards internos */
+  .card, .panel, .controls, .box, .container > div, section {
+    background-color: #0b1410 !important;
+    border-color: #164e38 !important;
+    color: #f8fafc !important;
+  }
+
+  /* Títulos e destaques */
+  h1, h2, h3 {
+    color: #38bdf8 !important;
+  }
+
+  /* Inputs, selects e campos de texto */
+  input[type="text"], input[type="number"], input[type="search"], select {
+    background-color: #050807 !important;
+    color: #f8fafc !important;
+    border: 1px solid #164e38 !important;
+  }
+
+  /* Sliders (controles deslizantes) */
+  input[type="range"] {
+    accent-color: #00ff88 !important;
+  }
+
+  /* Botões principais */
+  button, .btn {
+    background-color: #00ff88 !important;
+    color: #050807 !important;
+    border: 1px solid #00ff88 !important;
+    font-weight: 700 !important;
+  }
+
+  button:hover, .btn:hover {
+    background-color: #38bdf8 !important;
+    border-color: #38bdf8 !important;
+  }
+
+  /* Links de voltar */
+  a {
+    color: #38bdf8 !important;
+  }
+</style>
+
+  <body>
   <div class="topo">
     <a href="index.html">← Voltar ao JJBRAIN</a>
     <span>3D 360° • Estudo Solar</span>
