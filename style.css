@@ -1,14 +1,18 @@
 :root {
   --bg: #09090b;
   --surface: #0f172a;
-  --surface-hover: #00ff41;
+  --surface-hover: #0a2618; /* Ajustado para não cegar o texto branco no hover */
   --border: #1e444d;
   --primary: #ef4444;
   --cyan: #00ff88;
   --indigo: #10b981;
-  --accent: #732c09;
+  --accent: #00ff88; /* Destaque verde cibernético nas tags dos cards */
   --text: #f8fafc;
   --muted: #cbd5e1;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,6 +24,10 @@ body {
   line-height: 1.6;
   padding: 20px;
 }
+
+/* ==========================================
+   SLIDE HERO ANIMADO (TOPO)
+   ========================================== */
 .hero-cyber-intro {
   position: relative;
   width: 100%;
@@ -29,7 +37,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 20px;
 }
 
 #brainCanvas {
@@ -57,9 +67,24 @@ body {
   pointer-events: auto;
 }
 
+.cyber-tag {
+  display: inline-block;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  background: rgba(0, 255, 136, 0.08);
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+}
+
 .hero-overlay-content h1 {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   color: var(--text);
+  -webkit-text-fill-color: var(--text); /* Evita ficar transparente */
   letter-spacing: 4px;
   text-shadow: 0 0 25px rgba(0, 255, 136, 0.5);
   margin: 0.5rem 0;
@@ -71,6 +96,27 @@ body {
   margin-bottom: 2rem;
 }
 
+.btn-cyber {
+  display: inline-block;
+  background-color: var(--cyan);
+  color: var(--bg);
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+  transition: 0.3s ease;
+}
+
+.btn-cyber:hover {
+  background-color: var(--indigo);
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.7);
+  transform: translateY(-2px);
+}
+
+/* ==========================================
+   CONTEÚDO E EXPERIMENTOS
+   ========================================== */
 .container {
   max-width: 900px;
   margin: 0 auto;
@@ -84,7 +130,7 @@ header {
 
 .badge {
   display: inline-block;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(0, 255, 136, 0.12);
   color: var(--cyan);
   font-size: 12px;
   font-weight: 700;
@@ -94,7 +140,7 @@ header {
   margin-bottom: 10px;
 }
 
-h1 {
+h1, header h2 {
   font-size: 2rem;
   letter-spacing: -0.02em;
   background: linear-gradient(90deg, var(--cyan), var(--indigo));
@@ -133,7 +179,7 @@ header p {
 
 .busca-input:focus {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.15);
 }
 
 .filtros-container {
@@ -187,7 +233,7 @@ header p {
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: var(--primary);
+  border-color: var(--cyan);
   background: var(--surface-hover);
 }
 
@@ -215,7 +261,7 @@ header p {
 .card-link {
   font-size: 14px;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--cyan);
   display: flex;
   align-items: center;
   gap: 6px;
