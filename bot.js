@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       palavras: ["ajuda", "comandos", "o que voce faz", "o que você faz"],
-      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Aleatório', 'Todos') ou encontrar e explicar qualquer uma das 14 simulações pelo tema!"
+      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos') ou encontrar e explicar qualquer uma das 14 simulações pelo tema!"
     },
     {
       palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
