@@ -68,8 +68,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // === BASE DE CONHECIMENTO COM AÇÕES ===
   const conhecimento = [
     {
+      palavras: ["ciberjj", "quem e voce", "quem é você", "seu nome", "assistente"],
+      resposta: "Sou o CiberJJ, a inteligência de navegação do JJBRAIN! Digite o nome de uma simulação ou categoria e eu levo você até ela."
+    },
+    
+    {
       palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
       resposta: "E aí! Posso filtrar categorias ou achar qualquer simulação para você. Digite o nome de um experimento ou categoria!"
+
     },
     {
       palavras: ["todos", "todas", "limpar", "mostrar tudo"],
