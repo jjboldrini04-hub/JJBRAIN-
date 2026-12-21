@@ -7,7 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const messagesBox = document.getElementById("jj-bot-messages");
   const suggestionBtns = document.querySelectorAll(".sug-btn");
 
-  // 1. Abrir e fechar a janela
   toggleBtn.addEventListener("click", () => {
     chatWindow.classList.remove("hidden");
     toggleBtn.classList.add("hidden");
@@ -19,49 +18,106 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtn.classList.remove("hidden");
   });
 
-  // 2. Base de conhecimento (Regras de palavras-chave)
+  // === FUNÇÕES DE CONEXÃO COM A PÁGINA REAL ===
+
+  // 1. Clica no botão de filtro da página pelo texto dele
+  function ativarFiltroReal(nomeCategoria) {
+    // Procura todos os botões da página (exceto os de dentro do próprio bot)
+    const botoesPagina = document.querySelectorAll("button:not(#jj-bot-widget button)");
+    
+    for (const btn of botoesPagina) {
+      if (btn.textContent.toLowerCase().includes(nomeCategoria.toLowerCase())) {
+        btn.click(); // Simula o clique real do usuário!
+        btn.scrollIntoView({ behavior: "smooth", block: "center" });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 2. Procura um card na página pelo termo digitado e destaca ele
+  function buscarCardReal(termo) {
+    if (termo.length < 3) return null;
+
+    // Primeiro reseta o filtro para "Todos" para garantir que o card esteja visível
+    ativarFiltroReal("Todos");
+
+    // Procura nos títulos dos cards (ajuste o seletor se seus cards usarem outra classe)
+    const titulosCards = document.querySelectorAll("main h2, main h3, .card h2, .card h3, [class*='card'] h3");
+
+    for (const titulo of titulosCards) {
+      if (titulo.textContent.toLowerCase().includes(termo)) {
+        const card = titulo.closest("div, article, a") || titulo;
+        
+        // Rola até o card e cria um destaque visual temporário
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.style.outline = "2px solid #4da0c4";
+        card.style.boxShadow = "0 0 20px rgba(77, 160, 196, 0.6)";
+        
+        setTimeout(() => {
+          card.style.outline = "";
+          card.style.boxShadow = "";
+        }, 3000);
+
+        return titulo.textContent.trim();
+      }
+    }
+    return null;
+  }
+
+  // === BASE DE CONHECIMENTO COM AÇÕES ===
   const conhecimento = [
     {
       palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
-      resposta: "E aí! Bem-vindo ao JJBRAIN. Quer explorar alguma simulação específica?"
+      resposta: "E aí! Posso filtrar categorias ou achar qualquer simulação para você. Digite o nome de um experimento ou categoria!"
     },
     {
-      palavras: ["jjbrain", "projeto", "site", "sobre", "o que e"],
-      resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
+      palavras: ["todos", "todas", "limpar", "mostrar tudo"],
+      resposta: "Mostrando todas as 14 simulações no catálogo!",
+      acao: () => ativarFiltroReal("Todos")
     },
     {
       palavras: ["fisica", "física", "mecanica", "mecânica"],
-      resposta: "Na aba Física & Mecânica você encontra experimentos interativos de movimento, forças e dinâmica. Use os filtros no topo para isolar essa categoria!"
+      resposta: "Filtrei o catálogo para Física & Mecânica para você!",
+      acao: () => ativarFiltroReal("Física")
     },
     {
       palavras: ["3d", "matematica", "matemática", "geometria"],
-      resposta: "Em Matemática & 3D exploramos geometria espacial, proporções arquitetônicas e formas visuais interativas."
+      resposta: "Pronto! Exibindo as simulações de Matemática & 3D.",
+      acao: () => ativarFiltroReal("Matemática")
     },
     {
       palavras: ["dados", "sistemas", "neural"],
-      resposta: "A categoria Dados & Sistemas reúne simulações de redes, estruturas lógicas e visualização de informação."
+      resposta: "Ativei o filtro de Dados & Sistemas no laboratório!",
+      acao: () => ativarFiltroReal("Dados")
     },
     {
-      palavras: ["autor", "criador", "quem fez", "github"],
-      resposta: "Desenvolvido por JJBoldrini com código aberto disponível no GitHub."
+      palavras: ["jjbrain", "projeto", "site", "sobre"],
+      resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
     }
   ];
 
-  // 3. Função que decide a resposta (no futuro, trocaremos só isso pela API real!)
   function gerarResposta(textoUsuario) {
     const textoLimpo = textoUsuario.toLowerCase().trim();
 
+    // 1º: Verifica se bate com alguma regra/filtro
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
+        if (item.acao) item.acao(); // Executa a ação na página!
         return item.resposta;
       }
     }
 
-    return "Ainda estou em treinamento! Tente perguntar sobre 'Física', 'Matemática 3D', 'Dados' ou 'o que é o JJBRAIN'.";
+    // 2º: Se não for uma regra fixa, tenta achar um Card com o nome digitado
+    const cardEncontrado = buscarCardReal(textoLimpo);
+    if (cardEncontrado) {
+      return `Encontrei a simulação "${cardEncontrado}"! Destaquei o card dela na tela para você.`;
+    }
+
+    return "Não achei essa simulação específica. Tente digitar 'Física', '3D', 'Dados', 'Todos' ou o nome de um card.";
   }
 
-  // 4. Adiciona balão de mensagem na tela
   function adicionarMensagem(texto, remetente) {
     const div = document.createElement("div");
     div.classList.add("msg", remetente);
@@ -70,7 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
 
-  // 5. Envio do formulário
   function processarEnvio(texto) {
     if (!texto) return;
     adicionarMensagem(texto, "user");
@@ -79,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       const resposta = gerarResposta(texto);
       adicionarMensagem(resposta, "bot");
-    }, 350); // Pequeno atraso para parecer natural
+    }, 300);
   }
 
   form.addEventListener("submit", (e) => {
@@ -87,10 +142,10 @@ document.addEventListener("DOMContentLoaded", () => {
     processarEnvio(input.value);
   });
 
-  // Botões de sugestão rápida
   suggestionBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       processarEnvio(btn.textContent);
     });
   });
 });
+
