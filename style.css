@@ -325,6 +325,8 @@ footer a:hover {
   text-decoration: underline;
 }
 
+  display: bloc
+
 /* === WIDGET ASSISTENTE JJBRAIN === */
 #jj-bot-widget {
   position: fixed;
@@ -392,7 +394,7 @@ footer a:hover {
 }
 
 .jj-bot-status {
-  display: block;
+k;
   font-size: 11px;
   color: #10b981;
 }
@@ -428,56 +430,68 @@ footer a:hover {
   color: var(--text, #f8fafc);
   border: 1px solid var(--border, #1e444d);
   align-self: flex-start;
+/* Ajustes visuais do CiberJJ */
+#jj-bot-toggle {
+  width: 60px;
+  height: 60px;
+  padding: 6px;
+  box-shadow: 0 0 18px rgba(77, 160, 196, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.msg.user {
-  background: var(--cyan, #4da0c4);
-  color: #04093b;
-  font-weight: 500;
-  align-self: flex-end;
+#jj-bot-toggle:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.55);
 }
 
-.jj-bot-suggestions {
+.ciberjj-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.bot-badge {
+  top: -6px;
+  right: -6px;
+  background: #10b981;
+  color: #051812;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+}
+
+/* Perfil com avatar no topo da janela */
+.jj-bot-profile {
   display: flex;
-  gap: 6px;
-  padding: 6px 10px;
-  overflow-x: auto;
-  border-top: 1px solid var(--border, #1e444d);
+  align-items: center;
+  gap: 10px;
 }
 
-.sug-btn {
-  background: transparent;
-  border: 1px solid var(--cyan, #4da0c4);
-  color: var(--cyan, #4da0c4);
-  border-radius: 12px;
-  padding: 4px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-#jj-bot-form {
+.jj-bot-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #051812;
+  border: 1.5px solid var(--cyan, #4da0c4);
+  padding: 3px;
   display: flex;
-  border-top: 1px solid var(--border, #1e444d);
-  background: var(--surface, #0b2920);
+  align-items: center;
+  justify-content: center;
 }
 
-#jj-bot-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  padding: 10px 12px;
-  color: var(--text, #f8fafc);
-  font-size: 13px;
-  outline: none;
+.jj-bot-avatar svg {
+  width: 100%;
+  height: 100%;
 }
 
-#jj-bot-form button {
-  background: var(--primary, #ef4444);
-  border: none;
-  color: #fff;
-  padding: 0 14px;
-  cursor: pointer;
-  font-weight: bold;
+/* Animação sutil de piscar os olhos */
+@keyframes piscarCiber {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
 }
 
+.bot-eye {
+  transform-origin: center;
+  animation: piscarCiber 4s infinite;
+}
