@@ -51,39 +51,70 @@
     </footer>
   </div>
 
-  <!-- ASSISTENTE JJBRAIN -->
+  <!-- ASSISTENTE CIBERJJ -->
 <div id="jj-bot-widget">
-  <button id="jj-bot-toggle" aria-label="Abrir Assistente JJBRAIN">
-    🤖 <span class="bot-badge">IA</span>
+  <button id="jj-bot-toggle" aria-label="Abrir Assistente CiberJJ">
+    <!-- Ícone SVG do CiberJJ -->
+    <svg class="ciberjj-icon" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+      <!-- Antena -->
+      <line x1="32" y1="6" x2="32" y2="14" stroke="#4da0c4" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="5" r="3" fill="#10b981"/>
+      <!-- Cabeça / Capacete -->
+      <rect x="12" y="14" width="40" height="36" rx="10" fill="#0b2920" stroke="#4da0c4" stroke-width="2.5"/>
+      <!-- Orelhas / Sensores laterais -->
+      <rect x="7" y="25" width="5" height="14" rx="2.5" fill="#4da0c4"/>
+      <rect x="52" y="25" width="5" height="14" rx="2.5" fill="#4da0c4"/>
+      <!-- Visor Digital -->
+      <rect x="18" y="22" width="28" height="14" rx="6" fill="#051812" stroke="#1e444d" stroke-width="1.5"/>
+      <!-- Olhos Neon -->
+      <circle class="bot-eye" cx="25" cy="29" r="3" fill="#10b981"/>
+      <circle class="bot-eye" cx="39" cy="29" r="3" fill="#10b981"/>
+      <!-- Grade de Voz -->
+      <line x1="25" y1="42" x2="39" y2="42" stroke="#4da0c4" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="bot-badge">CiberJJ</span>
   </button>
 
   <div id="jj-bot-window" class="hidden">
     <div class="jj-bot-header">
-      <div>
-        <strong>JJBRAIN // Guia Neural</strong>
-        <span class="jj-bot-status">● Online</span>
+      <div class="jj-bot-profile">
+        <!-- Mini Avatar no cabeçalho -->
+        <div class="jj-bot-avatar">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+            <rect x="12" y="14" width="40" height="36" rx="10" fill="#051812" stroke="#4da0c4" stroke-width="3"/>
+            <rect x="18" y="22" width="28" height="14" rx="6" fill="#0b2920"/>
+            <circle cx="25" cy="29" r="3.5" fill="#10b981"/>
+            <circle cx="39" cy="29" r="3.5" fill="#10b981"/>
+            <line x1="25" y1="42" x2="39" y2="42" stroke="#4da0c4" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <strong>CiberJJ</strong>
+          <span class="jj-bot-status">● Assistente ativo</span>
+        </div>
       </div>
       <button id="jj-bot-close" aria-label="Fechar">✕</button>
     </div>
 
     <div id="jj-bot-messages">
       <div class="msg bot">
-        Olá! Sou o Guia Neural do <strong>JJBRAIN</strong>. Pergunte sobre as simulações, categorias ou como navegar no laboratório!
+        Olá! Eu sou o <strong>CiberJJ</strong>, assistente do laboratório. Posso filtrar categorias ou encontrar qualquer simulação para você!
       </div>
     </div>
 
     <div class="jj-bot-suggestions">
       <button type="button" class="sug-btn">O que é o JJBRAIN?</button>
-      <button type="button" class="sug-btn">Simulações 3D</button>
+      <button type="button" class="sug-btn">Matemática 3D</button>
       <button type="button" class="sug-btn">Física</button>
     </div>
 
     <form id="jj-bot-form">
-      <input type="text" id="jj-bot-input" placeholder="Digite sua dúvida..." autocomplete="off" required />
+      <input type="text" id="jj-bot-input" placeholder="Fale com o CiberJJ..." autocomplete="off" required />
       <button type="submit">➤</button>
     </form>
   </div>
 </div>
+
  
   <script src="bot.js"></script>
   <script src="app.js"></script>
