@@ -18,16 +18,15 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtn.classList.remove("hidden");
   });
 
-  // === FUNÇÕES DE CONEXÃO COM A PÁGINA REAL ===
-
-  // 1. Clica no botão de filtro da página pelo texto dele
+  // 1. Ativa o filtro de área na página e limpa a barra de busca
   function ativarFiltroReal(nomeCategoria) {
-    // Procura todos os botões da página (exceto os de dentro do próprio bot)
+    const campoBusca = document.getElementById("campoBusca");
+    if (campoBusca) campoBusca.value = "";
+
     const botoesPagina = document.querySelectorAll("button:not(#jj-bot-widget button)");
-    
     for (const btn of botoesPagina) {
       if (btn.textContent.toLowerCase().includes(nomeCategoria.toLowerCase())) {
-        btn.click(); // Simula o clique real do usuário!
+        btn.click();
         btn.scrollIntoView({ behavior: "smooth", block: "center" });
         return true;
       }
@@ -35,47 +34,51 @@ document.addEventListener("DOMContentLoaded", () => {
     return false;
   }
 
-  // 2. Procura um card na página pelo termo digitado e destaca ele
-  function buscarCardReal(termo) {
-    if (termo.length < 3) return null;
+  // 2. Busca direto no array 'experimentos' do app.js (título, categoria ou descrição)
+  function buscarExperimentoCompleto(termo) {
+    if (termo.length < 3 || typeof experimentos === "undefined") return null;
 
-    // Primeiro reseta o filtro para "Todos" para garantir que o card esteja visível
-    ativarFiltroReal("Todos");
+    const encontrado = experimentos.find(exp =>
+      exp.titulo.toLowerCase().includes(termo) ||
+      exp.categoria.toLowerCase().includes(termo) ||
+      exp.descricao.toLowerCase().includes(termo)
+    );
 
-    // Procura nos títulos dos cards (ajuste o seletor se seus cards usarem outra classe)
-    const titulosCards = document.querySelectorAll("main h2, main h3, .card h2, .card h3, [class*='card'] h3");
+    if (encontrado) {
+      ativarFiltroReal("Todos");
 
-    for (const titulo of titulosCards) {
-      if (titulo.textContent.toLowerCase().includes(termo)) {
-        const card = titulo.closest("div, article, a") || titulo;
-        
-        // Rola até o card e cria um destaque visual temporário
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.style.outline = "2px solid #4da0c4";
-        card.style.boxShadow = "0 0 20px rgba(77, 160, 196, 0.6)";
-        
-        setTimeout(() => {
-          card.style.outline = "";
-          card.style.boxShadow = "";
-        }, 3000);
+      // Destaca o card correspondente na grade
+      setTimeout(() => {
+        const cardLink = document.querySelector(`a.card[href="${encontrado.arquivo}"]`);
+        if (cardLink) {
+          cardLink.scrollIntoView({ behavior: "smooth", block: "center" });
+          cardLink.style.outline = "2px solid #00ff88";
+          cardLink.style.boxShadow = "0 0 20px rgba(0, 255, 136, 0.5)";
+          setTimeout(() => {
+            cardLink.style.outline = "";
+            cardLink.style.boxShadow = "";
+          }, 3000);
+        }
+      }, 100);
 
-        return titulo.textContent.trim();
-      }
+      return encontrado;
     }
     return null;
   }
 
-  // === BASE DE CONHECIMENTO COM AÇÕES ===
+  // 3. Regras gerais e comandos
   const conhecimento = [
     {
       palavras: ["ciberjj", "quem e voce", "quem é você", "seu nome", "assistente"],
-      resposta: "Sou o CiberJJ, a inteligência de navegação do JJBRAIN! Digite o nome de uma simulação ou categoria e eu levo você até ela."
+      resposta: "Sou o CiberJJ, a inteligência de navegação do JJBRAIN! Digite o nome de uma simulação, assunto (ex: 'API', 'órbita', 'Big O') ou categoria."
     },
-    
+    {
+      palavras: ["ajuda", "comandos", "o que voce faz", "o que você faz"],
+      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos') ou encontrar e explicar qualquer uma das 14 simulações pelo tema!"
+    },
     {
       palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
-      resposta: "E aí! Posso filtrar categorias ou achar qualquer simulação para você. Digite o nome de um experimento ou categoria!"
-
+      resposta: "E aí! Qual experimento ou área do laboratório você quer explorar hoje?"
     },
     {
       palavras: ["todos", "todas", "limpar", "mostrar tudo"],
@@ -106,28 +109,49 @@ document.addEventListener("DOMContentLoaded", () => {
   function gerarResposta(textoUsuario) {
     const textoLimpo = textoUsuario.toLowerCase().trim();
 
-    // 1º: Verifica se bate com alguma regra/filtro
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
-        if (item.acao) item.acao(); // Executa a ação na página!
-        return item.resposta;
+        if (item.acao) item.acao();
+        return { texto: item.resposta };
       }
     }
 
-    // 2º: Se não for uma regra fixa, tenta achar um Card com o nome digitado
-    const cardEncontrado = buscarCardReal(textoLimpo);
-    if (cardEncontrado) {
-      return `Encontrei a simulação "${cardEncontrado}"! Destaquei o card dela na tela para você.`;
+    const exp = buscarExperimentoCompleto(textoLimpo);
+    if (exp) {
+      return {
+        texto: `Achei "${exp.titulo}" (${exp.categoria}): ${exp.descricao}`,
+        link: exp.arquivo
+      };
     }
 
-    return "Não achei essa simulação específica. Tente digitar 'Física', '3D', 'Dados', 'Todos' ou o nome de um card.";
+    return {
+      texto: "Não achei nada com esse termo. Tente 'Física', '3D', 'Dados', 'Todos' ou palavras como 'órbita', 'API' ou 'piston'."
+    };
   }
 
-  function adicionarMensagem(texto, remetente) {
+  function adicionarMensagem(dados, remetente) {
     const div = document.createElement("div");
     div.classList.add("msg", remetente);
-    div.textContent = texto;
+
+    if (typeof dados === "string") {
+      div.textContent = dados;
+    } else {
+      div.textContent = dados.texto;
+      if (dados.link) {
+        const btnAbrir = document.createElement("a");
+        btnAbrir.href = dados.link;
+        btnAbrir.textContent = "Abrir simulação →";
+        btnAbrir.style.display = "inline-block";
+        btnAbrir.style.marginTop = "8px";
+        btnAbrir.style.color = "var(--primary, #00ff88)";
+        btnAbrir.style.fontWeight = "bold";
+        btnAbrir.style.textDecoration = "none";
+        div.appendChild(document.createElement("br"));
+        div.appendChild(btnAbrir);
+      }
+    }
+
     messagesBox.appendChild(div);
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
