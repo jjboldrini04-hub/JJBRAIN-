@@ -2,7 +2,7 @@
 
 Laboratório interativo de simulações visuais, física aplicada, ótica, geometria espacial e sistemas complexos.
 
-🔗 **Acesse o site ao vivo:** [jjboldrini04-hub.github.io/JJBRAIN-v2](https://github.io)
+🔗 **Acesse o site ao vivo:** [jjboldrini04-hub.github.io/JJBRAIN-](https://github.io)
 
 ## Experimentos disponíveis
 * **Simulador Ótico de Espelho (`espelho.html`):** Cálculo de ângulo de reflexão e inclinação física a partir da distorção vertical aparente.
