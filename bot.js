@@ -103,7 +103,11 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       palavras: ["jjbrain", "projeto", "site", "sobre"],
       resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
-    }
+    }, 
+    {
+    Math.floor(Math.random("Surpresa") 
+               experimentos.length)
+    },
   ];
 
   function gerarResposta(textoUsuario) {
