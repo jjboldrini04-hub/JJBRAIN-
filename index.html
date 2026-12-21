@@ -51,6 +51,40 @@
     </footer>
   </div>
 
+  <!-- ASSISTENTE JJBRAIN -->
+<div id="jj-bot-widget">
+  <button id="jj-bot-toggle" aria-label="Abrir Assistente JJBRAIN">
+    🤖 <span class="bot-badge">IA</span>
+  </button>
+
+  <div id="jj-bot-window" class="hidden">
+    <div class="jj-bot-header">
+      <div>
+        <strong>JJBRAIN // Guia Neural</strong>
+        <span class="jj-bot-status">● Online</span>
+      </div>
+      <button id="jj-bot-close" aria-label="Fechar">✕</button>
+    </div>
+
+    <div id="jj-bot-messages">
+      <div class="msg bot">
+        Olá! Sou o Guia Neural do <strong>JJBRAIN</strong>. Pergunte sobre as simulações, categorias ou como navegar no laboratório!
+      </div>
+    </div>
+
+    <div class="jj-bot-suggestions">
+      <button type="button" class="sug-btn">O que é o JJBRAIN?</button>
+      <button type="button" class="sug-btn">Simulações 3D</button>
+      <button type="button" class="sug-btn">Física</button>
+    </div>
+
+    <form id="jj-bot-form">
+      <input type="text" id="jj-bot-input" placeholder="Digite sua dúvida..." autocomplete="off" required />
+      <button type="submit">➤</button>
+    </form>
+  </div>
+</div>
+
   <script src="app.js"></script>
 </body>
 </html>
