@@ -34,6 +34,24 @@ document.addEventListener("DOMContentLoaded", () => {
     return false;
   }
 
+  // Função auxiliar para rolar e destacar um card específico
+  function destacarCardPorArquivo(arquivo) {
+    ativarFiltroReal("Todos");
+
+    setTimeout(() => {
+      const cardLink = document.querySelector(`a.card[href="${arquivo}"]`);
+      if (cardLink) {
+        cardLink.scrollIntoView({ behavior: "smooth", block: "center" });
+        cardLink.style.outline = "2px solid #00ff88";
+        cardLink.style.boxShadow = "0 0 20px rgba(0, 255, 136, 0.5)";
+        setTimeout(() => {
+          cardLink.style.outline = "";
+          cardLink.style.boxShadow = "";
+        }, 3000);
+      }
+    }, 100);
+  }
+
   // 2. Busca direto no array 'experimentos' do app.js (título, categoria ou descrição)
   function buscarExperimentoCompleto(termo) {
     if (termo.length < 3 || typeof experimentos === "undefined") return null;
@@ -45,22 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (encontrado) {
-      ativarFiltroReal("Todos");
-
-      // Destaca o card correspondente na grade
-      setTimeout(() => {
-        const cardLink = document.querySelector(`a.card[href="${encontrado.arquivo}"]`);
-        if (cardLink) {
-          cardLink.scrollIntoView({ behavior: "smooth", block: "center" });
-          cardLink.style.outline = "2px solid #00ff88";
-          cardLink.style.boxShadow = "0 0 20px rgba(0, 255, 136, 0.5)";
-          setTimeout(() => {
-            cardLink.style.outline = "";
-            cardLink.style.boxShadow = "";
-          }, 3000);
-        }
-      }, 100);
-
+      destacarCardPorArquivo(encontrado.arquivo);
       return encontrado;
     }
     return null;
@@ -74,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       palavras: ["ajuda", "comandos", "o que voce faz", "o que você faz"],
-      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos') ou encontrar e explicar qualquer uma das 14 simulações pelo tema!"
+      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos'), sortear uma simulação ('Surpresa') ou encontrar qualquer experimento pelo tema!"
     },
     {
       palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
@@ -103,16 +106,29 @@ document.addEventListener("DOMContentLoaded", () => {
     {
       palavras: ["jjbrain", "projeto", "site", "sobre"],
       resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
-    }, 
-    {
-    Math.floor(Math.random("Surpresa") 
-               experimentos.length)
-    },
+    }
   ];
 
   function gerarResposta(textoUsuario) {
     const textoLimpo = textoUsuario.toLowerCase().trim();
 
+    // Comando especial: Surpresa / Aleatório
+    if (
+      (textoLimpo.includes("surpresa") || textoLimpo.includes("aleatorio") || textoLimpo.includes("aleatório")) &&
+      typeof experimentos !== "undefined" &&
+      experimentos.length > 0
+    ) {
+      const indiceSorteado = Math.floor(Math.random() * experimentos.length);
+      const sorteado = experimentos[indiceSorteado];
+      destacarCardPorArquivo(sorteado.arquivo);
+
+      return {
+        texto: `🎲 Simulação sorteada: "${sorteado.titulo}" (${sorteado.categoria}) — ${sorteado.descricao}`,
+        link: sorteado.arquivo
+      };
+    }
+
+    // Verifica regras gerais
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
@@ -121,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    // Busca por tema, título ou descrição
     const exp = buscarExperimentoCompleto(textoLimpo);
     if (exp) {
       return {
@@ -130,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return {
-      texto: "Não achei nada com esse termo. Tente 'Física', '3D', 'Dados', 'Todos' ou palavras como 'órbita', 'API' ou 'piston'."
+      texto: "Não achei nada com esse termo. Tente 'Física', '3D', 'Dados', 'Surpresa' ou palavras como 'órbita', 'API' ou 'piston'."
     };
   }
 
