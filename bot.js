@@ -126,8 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
         texto: `🎲 Simulação sorteada: "${sorteado.titulo}" (${sorteado.categoria}) — ${sorteado.descricao}`,
         link: sorteado.arquivo
       };
-    },
-    {
+    }
        // Comando especial: Contagem dinâmica do laboratório
     if (
       (textoLimpo.includes("quantos") || textoLimpo.includes("total")) &&
@@ -140,14 +139,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       return {
         texto: `Hoje o JJBRAIN tem ${total} simulações no total: ${qtdFisica} de Física, ${qtdMat3D} de Matemática & 3D e ${qtdDados} de Dados & Sistemas.`
-    }
+    };
+        }
         // Verifica regras gerais
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
         if (item.acao) item.acao();
         return { texto: item.resposta };
-      }
+      };
     }
 
     // Busca por tema, título ou descrição
