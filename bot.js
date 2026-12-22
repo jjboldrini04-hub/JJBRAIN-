@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
       resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
     }
   ];
-
+   
   function gerarResposta(textoUsuario) {
     const textoLimpo = textoUsuario.toLowerCase().trim();
 
@@ -127,7 +127,8 @@ document.addEventListener("DOMContentLoaded", () => {
         link: sorteado.arquivo
       };
     }
-       // Comando especial: Contagem dinâmica do laboratório
+
+    // 👉 COLE O NOVO BLOCO AQUI (entre o "Surpresa" e o "for") 👈
     if (
       (textoLimpo.includes("quantos") || textoLimpo.includes("total")) &&
       typeof experimentos !== "undefined"
@@ -139,9 +140,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       return {
         texto: `Hoje o JJBRAIN tem ${total} simulações no total: ${qtdFisica} de Física, ${qtdMat3D} de Matemática & 3D e ${qtdDados} de Dados & Sistemas.`
-    };
-        }
-        // Verifica regras gerais
+      };
+    }
+
+      // Verifica regras gerais
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
