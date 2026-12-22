@@ -126,9 +126,22 @@ document.addEventListener("DOMContentLoaded", () => {
         texto: `🎲 Simulação sorteada: "${sorteado.titulo}" (${sorteado.categoria}) — ${sorteado.descricao}`,
         link: sorteado.arquivo
       };
-    }
+    },
+    {
+       // Comando especial: Contagem dinâmica do laboratório
+    if (
+      (textoLimpo.includes("quantos") || textoLimpo.includes("total")) &&
+      typeof experimentos !== "undefined"
+    ) {
+      const total = experimentos.length;
+      const qtdFisica = experimentos.filter(item => item.area === "Física").length;
+      const qtdMat3D = experimentos.filter(item => item.area === "Matemática & 3D").length;
+      const qtdDados = experimentos.filter(item => item.area === "Dados & Sistemas").length;
 
-    // Verifica regras gerais
+      return {
+        texto: `Hoje o JJBRAIN tem ${total} simulações no total: ${qtdFisica} de Física, ${qtdMat3D} de Matemática & 3D e ${qtdDados} de Dados & Sistemas.`
+    }
+        // Verifica regras gerais
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
@@ -176,20 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
     messagesBox.appendChild(div);
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
-       // Comando especial: Contagem dinâmica do laboratório
-    if (
-      (textoLimpo.includes("quantos") || textoLimpo.includes("total")) &&
-      typeof experimentos !== "undefined"
-    ) {
-      const total = experimentos.length;
-      const qtdFisica = experimentos.filter(item => item.area === "Física").length;
-      const qtdMat3D = experimentos.filter(item => item.area === "Matemática & 3D").length;
-      const qtdDados = experimentos.filter(item => item.area === "Dados & Sistemas").length;
-
-      return {
-        texto: `Hoje o JJBRAIN tem ${total} simulações no total: ${qtdFisica} de Física, ${qtdMat3D} de Matemática & 3D e ${qtdDados} de Dados & Sistemas.`
-      };
-    }
 
   function processarEnvio(texto) {
     if (!texto) return;
