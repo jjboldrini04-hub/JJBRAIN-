@@ -157,6 +157,9 @@ filtrosContainer.addEventListener("click", (evento) => {
 
 renderizarCards(experimentos);
 
+const btnTodos = document.getElementById("btnTodos");
+if (btnTodos) btnTodos.textContent = `Todos (${experimentos.length})`;
+
 // ==========================================
 // ANIMAÇÃO HERO: GRADE CIBERNÉTICA + CÉREBRO
 // ==========================================
