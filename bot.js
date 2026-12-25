@@ -211,7 +211,21 @@ document.addEventListener("DOMContentLoaded", () => {
   suggestionBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       processarEnvio(btn.textContent);
-    });
+      
+ function ativarFiltroReal(nomeArea) {
+  const campoBusca = document.getElementById("campoBusca");
+  if (campoBusca) campoBusca.value = "";
+
+  // Busca direto pelo atributo data-area! Ex: "Todos", "Física", "Matemática & 3D", "Dados & Sistemas"
+  const botaoAlvo = document.querySelector(`.filtro-btn[data-area="${nomeArea}"]`);
+  if (botaoAlvo) {
+    botaoAlvo.click();
+    botaoAlvo.scrollIntoView({ behavior: "smooth", block: "center" });
+    return true;
+  }
+  return false;
+}
+   });
   });
 });
 
