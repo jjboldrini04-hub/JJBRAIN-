@@ -99,6 +99,10 @@ const experimentos = [
   }
 ];
 
+// Função utilitária compartilhada (ignora acentos e maiúsculas)
+window.normalizarTexto = (str) =>
+  str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+
 const grid = document.getElementById("gridExperimentos");
 const campoBusca = document.getElementById("campoBusca");
 const filtrosContainer = document.getElementById("filtrosContainer");
@@ -127,14 +131,14 @@ function renderizarCards(lista) {
 }
 
 function aplicarFiltros() {
-  const termo = campoBusca.value.toLowerCase().trim();
+  const termo = window.normalizarTexto(campoBusca.value);
 
   const filtrados = experimentos.filter(item => {
     const bateArea = areaAtual === "Todos" || item.area === areaAtual;
     const bateTexto = 
-      item.titulo.toLowerCase().includes(termo) ||
-      item.categoria.toLowerCase().includes(termo) ||
-      item.descricao.toLowerCase().includes(termo);
+      window.normalizarTexto(item.titulo).includes(termo) ||
+      window.normalizarTexto(item.categoria).includes(termo) ||
+      window.normalizarTexto(item.descricao).includes(termo);
 
     return bateArea && bateTexto;
   });
@@ -265,6 +269,8 @@ if (canvas) {
 
     const centroX = width / 2;
     const centroY = height / 2 - 45;
+    const distMax = 48;
+    const distMaxSq = distMax * distMax;
 
     particulas.forEach((p, i) => {
       if (tempo < 2.5) {
@@ -285,9 +291,13 @@ if (canvas) {
 
       for (let j = i + 1; j < particulas.length; j++) {
         const p2 = particulas[j];
-        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        if (dist < 48) {
-          ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - dist / 48) * 0.65})`;
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < distMaxSq) {
+          const dist = Math.sqrt(distSq);
+          ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - dist / distMax) * 0.65})`;
           ctx.lineWidth = 0.75;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
@@ -301,48 +311,6 @@ if (canvas) {
       cerebroFormado = true;
       heroContent.classList.add("visivel");
     }
-// 1. Função utilitária compartilhada (fica disponível para o app.js e para o bot.js!)
-window.normalizarTexto = (str) =>
-  str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-
-// 2. Busca principal agora ignora acentos e maiúsculas
-function aplicarFiltros() {
-  const termo = window.normalizarTexto(campoBusca.value);
-
-  const filtrados = experimentos.filter(item => {
-    const bateArea = areaAtual === "Todos" || item.area === areaAtual;
-    const bateTexto = 
-      window.normalizarTexto(item.titulo).includes(termo) ||
-      window.normalizarTexto(item.categoria).includes(termo) ||
-      window.normalizarTexto(item.descricao).includes(termo);
-
-    return bateArea && bateTexto;
-  });
-
-  renderizarCards(filtrados);
-}
-
-// 3. Otimização de performance no loop de partículas do Canvas (sem Math.hypot)
-// Substitua o loop interno (for j) dentro de animar() por este:
-const distMax = 48;
-const distMaxSq = distMax * distMax; // 2304
-
-for (let j = i + 1; j < particulas.length; j++) {
-  const p2 = particulas[j];
-  const dx = p.x - p2.x;
-  const dy = p.y - p2.y;
-  const distSq = dx * dx + dy * dy; // Muito mais rápido que Math.hypot()
-
-  if (distSq < distMaxSq) {
-    const dist = Math.sqrt(distSq); // Só calcula raiz quadrada quando realmente vai desenhar a linha!
-    ctx.strokeStyle = `rgba(0, 255, 136, ${(1 - dist / distMax) * 0.65})`;
-    ctx.lineWidth = 0.75;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p2.x, p2.y);
-    ctx.stroke();
-  }
-}
 
     requestAnimationFrame(animar);
   }
