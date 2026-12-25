@@ -496,11 +496,6 @@ footer a:hover {
 
 #jj-bot-form {
   display: flex;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-#jj-bot-form {
-  display: flex;
   align-items: center;
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -569,5 +564,16 @@ footer a:hover {
   box-shadow: 0 0 22px rgba(0, 255, 136, 0.45);
   transform: translateY(-4px);
 }
+
+@keyframes piscarCiber {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.bot-eye {
+  transform-origin: center;
+  animation: piscarCiber 4s infinite;
+}
+
 
 
