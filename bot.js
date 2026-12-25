@@ -7,6 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const messagesBox = document.getElementById("jj-bot-messages");
   const suggestionBtns = document.querySelectorAll(".sug-btn");
 
+  // Função auxiliar de normalização (usa a do app.js se existir, ou cria uma local)
+  const normalizar = window.normalizarTexto || ((str) =>
+    str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+  );
+
   toggleBtn.addEventListener("click", () => {
     chatWindow.classList.remove("hidden");
     toggleBtn.classList.add("hidden");
@@ -18,48 +23,48 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtn.classList.remove("hidden");
   });
 
-  // 1. Ativa o filtro de área na página e limpa a barra de busca
-  function ativarFiltroReal(nomeCategoria) {
+  // 1. Ativa o filtro de área na página usando o atributo data-area
+  function ativarFiltroReal(nomeArea) {
     const campoBusca = document.getElementById("campoBusca");
     if (campoBusca) campoBusca.value = "";
 
-    const botoesPagina = document.querySelectorAll("button:not(#jj-bot-widget button)");
-    for (const btn of botoesPagina) {
-      if (btn.textContent.toLowerCase().includes(nomeCategoria.toLowerCase())) {
-        btn.click();
-        btn.scrollIntoView({ behavior: "smooth", block: "center" });
-        return true;
-      }
+    const botaoAlvo = document.querySelector(`.filtro-btn[data-area="${nomeArea}"]`);
+    if (botaoAlvo) {
+      botaoAlvo.click();
+      botaoAlvo.scrollIntoView({ behavior: "smooth", block: "center" });
+      return true;
     }
     return false;
   }
 
-  // Função auxiliar para rolar e destacar um card específico
+  // Função auxiliar para rolar e destacar um card usando a classe do CSS
   function destacarCardPorArquivo(arquivo) {
     ativarFiltroReal("Todos");
 
     setTimeout(() => {
+      // Remove destaque de algum card anterior
+      document.querySelectorAll(".card-destaque").forEach(c => c.classList.remove("card-destaque"));
+
       const cardLink = document.querySelector(`a.card[href="${arquivo}"]`);
       if (cardLink) {
         cardLink.scrollIntoView({ behavior: "smooth", block: "center" });
-        cardLink.style.outline = "2px solid #00ff88";
-        cardLink.style.boxShadow = "0 0 20px rgba(0, 255, 136, 0.5)";
+        cardLink.classList.add("card-destaque");
+
         setTimeout(() => {
-          cardLink.style.outline = "";
-          cardLink.style.boxShadow = "";
+          cardLink.classList.remove("card-destaque");
         }, 3000);
       }
     }, 100);
   }
 
-  // 2. Busca direto no array 'experimentos' do app.js (título, categoria ou descrição)
-  function buscarExperimentoCompleto(termo) {
-    if (termo.length < 3 || typeof experimentos === "undefined") return null;
+  // 2. Busca direto no array 'experimentos' do app.js (ignorando acentos)
+  function buscarExperimentoCompleto(termoLimpo) {
+    if (termoLimpo.length < 3 || typeof experimentos === "undefined") return null;
 
     const encontrado = experimentos.find(exp =>
-      exp.titulo.toLowerCase().includes(termo) ||
-      exp.categoria.toLowerCase().includes(termo) ||
-      exp.descricao.toLowerCase().includes(termo)
+      normalizar(exp.titulo).includes(termoLimpo) ||
+      normalizar(exp.categoria).includes(termoLimpo) ||
+      normalizar(exp.descricao).includes(termoLimpo)
     );
 
     if (encontrado) {
@@ -69,52 +74,52 @@ document.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
-  // 3. Regras gerais e comandos
+  // 3. Regras gerais e comandos (palavras-chave sem acento para bater com a normalização)
   const conhecimento = [
     {
-      palavras: ["ciberjj", "quem e voce", "quem é você", "seu nome", "assistente"],
+      palavras: ["ciberjj", "quem e voce", "seu nome", "assistente"],
       resposta: "Sou o CiberJJ, a inteligência de navegação do JJBRAIN! Digite o nome de uma simulação, assunto (ex: 'API', 'órbita', 'Big O') ou categoria."
     },
     {
-      palavras: ["ajuda", "comandos", "o que voce faz", "o que você faz"],
-      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos'), sortear uma simulação ('Surpresa') ou encontrar qualquer experimento pelo tema!"
+      palavras: ["ajuda", "comandos", "o que voce faz"],
+      resposta: "Posso filtrar áreas ('Física', 'Matemática 3D', 'Dados', 'Todos'), contar simulações ('Quantos'), sortear ('Surpresa') ou achar qualquer experimento pelo tema!"
     },
     {
-      palavras: ["oi", "ola", "olá", "eai", "bom dia", "boa tarde", "boa noite"],
+      palavras: ["oi", "ola", "eai", "bom dia", "boa tarde", "boa noite"],
       resposta: "E aí! Qual experimento ou área do laboratório você quer explorar hoje?"
     },
     {
       palavras: ["todos", "todas", "limpar", "mostrar tudo"],
-      resposta: "Mostrando todas as 14 simulações no catálogo!",
+      resposta: "Mostrando todas as simulações no catálogo!",
       acao: () => ativarFiltroReal("Todos")
     },
     {
-      palavras: ["fisica", "física", "mecanica", "mecânica"],
+      palavras: ["fisica", "mecanica"],
       resposta: "Filtrei o catálogo para Física & Mecânica para você!",
       acao: () => ativarFiltroReal("Física")
     },
     {
-      palavras: ["3d", "matematica", "matemática", "geometria"],
+      palavras: ["3d", "matematica", "geometria"],
       resposta: "Pronto! Exibindo as simulações de Matemática & 3D.",
-      acao: () => ativarFiltroReal("Matemática")
+      acao: () => ativarFiltroReal("Matemática & 3D")
     },
     {
       palavras: ["dados", "sistemas", "neural"],
       resposta: "Ativei o filtro de Dados & Sistemas no laboratório!",
-      acao: () => ativarFiltroReal("Dados")
+      acao: () => ativarFiltroReal("Dados & Sistemas")
     },
     {
       palavras: ["jjbrain", "projeto", "site", "sobre"],
-      resposta: "O JJBRAIN é um laboratório interativo com 14 simulações visuais de física, matemática 3D e sistemas complexos."
+      resposta: "O JJBRAIN é um laboratório interativo com simulações visuais de física, matemática 3D e sistemas complexos."
     }
   ];
-   
+
   function gerarResposta(textoUsuario) {
-    const textoLimpo = textoUsuario.toLowerCase().trim();
+    const textoLimpo = normalizar(textoUsuario);
 
     // Comando especial: Surpresa / Aleatório
     if (
-      (textoLimpo.includes("surpresa") || textoLimpo.includes("aleatorio") || textoLimpo.includes("aleatório")) &&
+      (textoLimpo.includes("surpresa") || textoLimpo.includes("aleatorio")) &&
       typeof experimentos !== "undefined" &&
       experimentos.length > 0
     ) {
@@ -128,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-    // 👉 COLE O NOVO BLOCO AQUI (entre o "Surpresa" e o "for") 👈
+    // Comando especial: Contagem dinâmica do laboratório
     if (
       (textoLimpo.includes("quantos") || textoLimpo.includes("total")) &&
       typeof experimentos !== "undefined"
@@ -143,13 +148,13 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-      // Verifica regras gerais
+    // Verifica regras gerais
     for (const item of conhecimento) {
       const encontrou = item.palavras.some((palavra) => textoLimpo.includes(palavra));
       if (encontrou) {
         if (item.acao) item.acao();
         return { texto: item.resposta };
-      };
+      }
     }
 
     // Busca por tema, título ou descrição
@@ -162,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return {
-      texto: "Não achei nada com esse termo. Tente 'Física', '3D', 'Dados', 'Surpresa' ou palavras como 'órbita', 'API' ou 'piston'."
+      texto: "Não achei nada com esse termo. Tente 'Física', '3D', 'Dados', 'Surpresa', 'Quantos' ou palavras como 'órbita', 'API' ou 'pistão'."
     };
   }
 
@@ -177,12 +182,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (dados.link) {
         const btnAbrir = document.createElement("a");
         btnAbrir.href = dados.link;
+        btnAbrir.className = "bot-link-simulacao";
         btnAbrir.textContent = "Abrir simulação →";
-        btnAbrir.style.display = "inline-block";
-        btnAbrir.style.marginTop = "8px";
-        btnAbrir.style.color = "var(--primary, #00ff88)";
-        btnAbrir.style.fontWeight = "bold";
-        btnAbrir.style.textDecoration = "none";
         div.appendChild(document.createElement("br"));
         div.appendChild(btnAbrir);
       }
@@ -211,21 +212,8 @@ document.addEventListener("DOMContentLoaded", () => {
   suggestionBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       processarEnvio(btn.textContent);
-      
- function ativarFiltroReal(nomeArea) {
-  const campoBusca = document.getElementById("campoBusca");
-  if (campoBusca) campoBusca.value = "";
-
-  // Busca direto pelo atributo data-area! Ex: "Todos", "Física", "Matemática & 3D", "Dados & Sistemas"
-  const botaoAlvo = document.querySelector(`.filtro-btn[data-area="${nomeArea}"]`);
-  if (botaoAlvo) {
-    botaoAlvo.click();
-    botaoAlvo.scrollIntoView({ behavior: "smooth", block: "center" });
-    return true;
-  }
-  return false;
-}
-   });
+    });
   });
 });
+
 
