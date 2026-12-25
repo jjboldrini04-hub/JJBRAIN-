@@ -499,5 +499,75 @@ footer a:hover {
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
+#jj-bot-form {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px;
+  gap: 6px;
+}
+
+#jj-bot-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+#jj-bot-input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+#jj-bot-input:focus {
+  border-color: var(--primary);
+}
+
+#jj-bot-form button {
+  background: var(--primary);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+#jj-bot-form button:hover {
+  background: var(--electric);
+  transform: scale(1.05);
+}
+
+/* Link gerado pelo CiberJJ dentro das mensagens */
+.bot-link-simulacao {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bot-link-simulacao:hover {
+  color: var(--electric);
+  text-decoration: underline;
+}
+
+/* Destaque visual acionado pelo CiberJJ no catálogo */
+.card.card-destaque {
+  border-color: var(--primary);
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.45);
+  transform: translateY(-4px);
+}
 
 
